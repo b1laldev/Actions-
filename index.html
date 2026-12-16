@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UI Motion Lab — 19 ta mikro-animatsiya (HTML/CSS/JS)</title>
+<!--
+  UI MOTION LAB
+  =============
+  Videodagi ikkala ro'yxat (10 ta UI/UX maslahat + 10 ta "AI o'zi qilmaydigan" transition)
+  bitta faylda, kutubxonasiz (vanilla HTML + CSS + JS).
+
+  Har bir demo alohida IIFE ichida va "DEMO N" izohi bilan boshlanadi —
+  kerakli qismini nusxalab olish oson. React / Vue / Svelte ga o'tkazish: docs/PORTING.md
+-->
+<style>
+/* ========================================================================
+   UMUMIY: o'zgaruvchilar, layout, kartalar
+   ======================================================================== */
+:root{
+  --bg:#0a0a0f; --card:#14141c; --card2:#1c1c27; --line:#2a2a38;
+  --text:#ececf4; --muted:#8b8ba0;
+  --accent:#7c5cff; --ok:#3ddc97; --danger:#ff5c7a; --warn:#ffc857;
+  /* Apple-ga o'xshash easing'lar — ko'p demo shularni ishlatadi */
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);      /* overshoot — "jonli" his */
+  --ease-io:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:max(20px,env(safe-area-inset-top)) 16px 80px}
+header{max-width:1200px;margin:0 auto 18px}
+h1{font-size:clamp(24px,5vw,38px);margin:0 0 6px;letter-spacing:-.02em}
+header p{margin:0;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;max-width:1200px;margin:0 auto 20px;position:sticky;top:0;
+  padding:10px 0;background:linear-gradient(var(--bg) 70%,transparent);z-index:5}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;border-radius:99px;
+  font:inherit;cursor:pointer;transition:background .2s,border-color .2s}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.grid{max-width:1200px;margin:0 auto;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.demo[hidden]{display:none}
+.demo h2{margin:0;font-size:16px;display:flex;align-items:center;gap:10px}
+.num{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:9px;background:var(--card2);
+  border:1px solid var(--line);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.stage{background:var(--card2);border-radius:16px;min-height:170px;display:grid;place-items:center;padding:16px;position:relative;overflow:hidden}
+.how{margin:0;color:var(--muted);font-size:13px}
+.how b{color:var(--text);font-weight:600}
+button{font:inherit;color:inherit}
+.btn{border:0;border-radius:14px;padding:12px 18px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.small{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ========================================================================
+   T1 · TOGGLE SQUASH
+   G'oya: bosib turganda thumb "yassilanadi" (kengayadi), qo'yib yuborganda
+   joyiga sakraydi. Faqat width + left transition — JS faqat klass almashtiradi.
+   ======================================================================== */
+.sw{width:64px;height:36px;border-radius:99px;border:0;background:#3a3a4c;position:relative;cursor:pointer;
+  transition:background .3s;touch-action:manipulation}
+.sw[aria-checked=true]{background:var(--ok)}
+.sw .thumb{position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:99px;background:#fff;
+  box-shadow:0 2px 6px #0006;
+  transition:left .4s var(--spring),width .25s var(--ease-out)}
+.sw.pressed .thumb{width:38px}                                   /* squash */
+.sw[aria-checked=true] .thumb{left:calc(100% - 32px)}           /* 4px + 28px */
+.sw[aria-checked=true].pressed .thumb{left:calc(100% - 42px)}   /* o'ng chetda qolib, chapga cho'ziladi */
+
+/* ========================================================================
+   T2 · HOLD TO CONFIRM
+   --p (0..1) ni JS yozadi, CSS shu bo'yicha to'ldiradi.
+   Tutib turganda transition yo'q (progress aniq), qo'yib yuborganda silliq qaytadi.
+   ======================================================================== */
+.hold{position:relative;overflow:hidden;width:220px;height:56px;border-radius:16px;border:1px solid #ff5c7a66;
+  background:#2a1620;color:#ffb3c1;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;touch-action:none;transition:transform .2s var(--ease-out)}
+.hold .fill{position:absolute;inset:0;background:var(--danger);transform-origin:left;
+  transform:scaleX(var(--p,0));transition:transform .35s var(--ease-out)}
+.hold.holding .fill{transition:none}
+.hold.holding{transform:scale(.96)}
+.hold .lbl{position:relative;z-index:1;mix-blend-mode:normal;transition:opacity .2s,transform .3s var(--ease-out)}
+.hold.done{background:var(--ok);border-color:var(--ok);color:#06281a;transform:scale(1)}
+.hold.done .fill{opacity:0}
+.hold.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+
+/* ========================================================================
+   T3 · MAGNETIC BUTTON
+   ======================================================================== */
+.mag-zone{width:240px;height:150px;display:grid;place-items:center;border-radius:20px;border:1px dashed var(--line)}
+.mag{border:0;border-radius:99px;background:var(--accent);color:#fff;font-weight:700;padding:16px 28px;cursor:pointer;
+  transition:transform .5s var(--spring);will-change:transform}
+.mag span{display:block;transition:transform .5s var(--spring)}
+.mag.active,.mag.active span{transition:transform .12s linear}  /* kursorga ergashganda tez, qo'yib yuborganda "buloq" */
+
+/* ========================================================================
+   T4 · TAP PILL GLIDE
+   ======================================================================== */
+.tabs{position:relative;display:inline-flex;padding:5px;border-radius:99px;background:#101016;gap:0}
+.tabs button{position:relative;z-index:1;border:0;background:none;padding:10px 18px;border-radius:99px;cursor:pointer;
+  color:var(--muted);transition:color .3s;font-weight:600}
+.tabs button[aria-selected=true]{color:#fff}
+.tabs .pill{position:absolute;top:5px;bottom:5px;left:0;border-radius:99px;background:var(--accent);
+  transition:transform .5s var(--spring),width .5s var(--spring)}
+
+/* ========================================================================
+   T5 · SKELETON HANDOFF
+   Skeleton va haqiqiy kontent BIR grid katakda ustma-ust turadi →
+   o'lcham sakramaydi (layout shift yo'q), faqat crossfade bo'ladi.
+   ======================================================================== */
+.sk-wrap{width:260px;display:grid}
+.sk-wrap>*{grid-area:1/1;transition:opacity .45s var(--ease-out),transform .45s var(--ease-out),filter .45s}
+.sk-row{display:flex;gap:12px;align-items:center;padding:12px;background:var(--card);border-radius:16px}
+.sk-av,.sk-l{background:linear-gradient(100deg,#272735 30%,#34344a 50%,#272735 70%);background-size:200% 100%;
+  animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{to{background-position:-200% 0}}
+.sk-av{width:48px;height:48px;border-radius:14px;flex:none}
+.sk-l{height:12px;border-radius:6px;margin:6px 0}
+.real{opacity:0;transform:translateY(8px);filter:blur(4px)}
+.real .av{width:48px;height:48px;border-radius:14px;flex:none;background:linear-gradient(135deg,#7c5cff,#ff5c7a);display:grid;place-items:center;font-weight:800}
+.sk-wrap.loaded .skel{opacity:0;filter:blur(4px)}
+.sk-wrap.loaded .real{opacity:1;transform:none;filter:none}
+
+/* ========================================================================
+   T6 · BUTTON TO PROGRESS
+   Tugma → progress bar → ✓ doira. Bitta element holatlari: idle/loading/done.
+   ======================================================================== */
+.bp{position:relative;overflow:hidden;width:220px;height:52px;border:0;border-radius:16px;background:var(--accent);color:#fff;
+  font-weight:700;cursor:pointer;display:grid;place-items:center;
+  transition:width .5s var(--ease-io),border-radius .5s var(--ease-io),background .3s}
+.bp .bar{position:absolute;inset:0;background:#ffffff33;transform-origin:left;transform:scaleX(0)}
+.bp .lbl{position:relative;transition:opacity .25s}
+.bp svg{position:absolute;width:26px;height:26px;opacity:0;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:30;stroke-dashoffset:30}
+.bp.loading{background:#3b2f7a;cursor:default}
+.bp.done{width:52px;border-radius:99px;background:var(--ok)}
+.bp.done .lbl{opacity:0}
+.bp.done svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .5s .35s var(--ease-out)}
+
+/* ========================================================================
+   T7 · ORIGIN-AWARE MENU
+   Menyu o'zi chiqqan tugmadan "o'sib" chiqadi: transform-origin JS bilan hisoblanadi.
+   ======================================================================== */
+.om{position:relative;width:100%;height:230px}
+.om-row{display:flex;justify-content:space-between}
+.om-t{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px}
+.om-menu{position:absolute;width:170px;padding:6px;border-radius:16px;background:#262636;border:1px solid var(--line);
+  box-shadow:0 20px 40px #0008;opacity:0;transform:scale(.4);pointer-events:none;
+  transition:opacity .2s,transform .35s var(--spring)}
+.om-menu.open{opacity:1;transform:none;pointer-events:auto}
+.om-menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px;cursor:pointer}
+.om-menu button:hover{background:#ffffff12}
+
+/* ========================================================================
+   T8 · SEARCH EXPAND
+   ======================================================================== */
+.se{display:flex;align-items:center;height:48px;width:48px;border-radius:99px;background:#101016;border:1px solid var(--line);
+  overflow:hidden;transition:width .5s var(--ease-out),border-color .3s}
+.se.open{width:min(100%,280px);border-color:var(--accent)}
+.se button{flex:none;width:46px;height:46px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.se input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;opacity:0;transform:translateX(-8px);
+  transition:opacity .25s,transform .4s var(--ease-out);padding-right:14px}
+.se.open input{opacity:1;transform:none;transition-delay:.12s}
+
+/* ========================================================================
+   T9 · VELOCITY TILT
+   ======================================================================== */
+.vt-zone{width:100%;height:210px;display:grid;place-items:center;perspective:700px;touch-action:none}
+.vt-card{width:170px;height:110px;border-radius:20px;background:linear-gradient(135deg,#7c5cff,#ff5c7a);display:grid;place-items:center;
+  font-weight:800;box-shadow:0 20px 40px #0006;will-change:transform;user-select:none}
+
+/* ========================================================================
+   T10 · LIQUID HEART
+   ======================================================================== */
+.lh{border:0;background:none;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700}
+.lh svg{width:84px;height:84px;overflow:visible}
+.lh .outline{fill:none;stroke:#ff5c7a;stroke-width:1.3}
+.lh .liquid{transform:translateY(27px);transition:transform 1.1s cubic-bezier(.3,.9,.3,1)}
+.lh.liked .liquid{transform:translateY(-3px)}
+.lh .wave{animation:wave 1.4s linear infinite}
+.lh .wave.b{animation-duration:2.1s;animation-direction:reverse;opacity:.55}
+@keyframes wave{to{transform:translateX(-24px)}}
+.lh.pop svg{animation:pop .5s var(--spring)}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* ========================================================================
+   U1 · PULSE TO CONFIRM
+   ======================================================================== */
+.pc{position:relative;width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);cursor:pointer;display:grid;place-items:center;
+  transition:background .3s,transform .2s var(--spring)}
+.pc:active{transform:scale(.92)}
+.pc::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--ok);opacity:0;pointer-events:none}
+.pc.ok{background:var(--ok)}
+.pc.ok::after{animation:ring .9s var(--ease-out)}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.2)}}
+.ico-stack{position:relative;width:28px;height:28px}
+.ico-stack svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;
+  transition:opacity .3s,transform .4s var(--spring),filter .3s}
+
+/* ========================================================================
+   U2 · EXPAND THE SAME ELEMENT
+   Modal ochilmaydi: BIR element o'zi kattalashadi (rasm, sarlavha, o'lcham).
+   ======================================================================== */
+.ex-list{width:100%;display:grid;gap:10px}
+.ex{position:relative;height:76px;background:var(--card);border-radius:18px;overflow:hidden;cursor:pointer;
+  transition:height .5s var(--ease-out)}
+.ex.open{height:220px}
+.ex .th{position:absolute;top:10px;left:10px;width:56px;height:56px;border-radius:14px;
+  transition:all .5s var(--ease-out)}
+.ex.open .th{top:0;left:0;width:100%;height:130px;border-radius:0}
+.ex .tt{position:absolute;left:76px;top:26px;font-weight:700;transition:all .5s var(--ease-out)}
+.ex.open .tt{left:14px;top:142px}
+.ex .dd{position:absolute;left:14px;right:14px;top:170px;color:var(--muted);font-size:13px;opacity:0;transform:translateY(8px);
+  transition:opacity .3s,transform .4s var(--ease-out)}
+.ex.open .dd{opacity:1;transform:none;transition-delay:.15s}
+
+/* ========================================================================
+   U3 · CROSSFADE ICONS WITH BLUR
+   ======================================================================== */
+.cf-row{display:flex;gap:18px}
+.cf{width:60px;height:60px;border-radius:18px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.cf .ico-stack svg:nth-child(2){opacity:0;transform:scale(.4) rotate(-90deg);filter:blur(5px)}
+.cf.on .ico-stack svg:nth-child(1){opacity:0;transform:scale(.4) rotate(90deg);filter:blur(5px)}
+.cf.on .ico-stack svg:nth-child(2){opacity:1;transform:none;filter:none}
+
+/* ========================================================================
+   U4 · RUBBER BAND PAST THE EDGE
+   ======================================================================== */
+.rb{width:100%;overflow:hidden;border-radius:16px;touch-action:pan-y;cursor:grab;user-select:none}
+.rb-track{display:flex;will-change:transform}
+.rb-slide{flex:none;width:100%;height:130px;display:grid;place-items:center;font-size:30px;font-weight:800}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:9px;background:#444;transition:width .3s var(--ease-out),background .3s}
+.dots i.on{width:22px;background:var(--accent)}
+
+/* ========================================================================
+   U5 · REVEAL WITH MASKS
+   mask-image gradient'ini siljitish orqali matn "ochiladi"; rasm esa clip-path bilan.
+   ======================================================================== */
+.rv-title{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em;
+  -webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);
+  -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-position:100% 0;mask-position:100% 0;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.rv.play .rv-title{animation:wipe 1.2s var(--ease-out) forwards}
+@keyframes wipe{to{-webkit-mask-position:0 0;mask-position:0 0}}
+.rv-img{width:150px;height:90px;border-radius:14px;margin-top:12px;background:linear-gradient(135deg,#3ddc97,#7c5cff);
+  clip-path:circle(0% at 20% 50%)}
+.rv.play .rv-img{animation:circ 1.1s .3s var(--ease-out) forwards}
+@keyframes circ{to{clip-path:circle(150% at 20% 50%)}}
+
+/* ========================================================================
+   U6 · STAGE THE FOCUS
+   :has() + :focus-within — JS kerak emas.
+   ======================================================================== */
+.stage-form{display:grid;gap:10px;width:100%}
+.stage-form label{display:block;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+  transition:opacity .35s,transform .45s var(--ease-out),filter .35s,border-color .3s}
+.stage-form span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.stage-form input{width:100%;border:0;outline:0;background:none;color:var(--text);font:inherit;padding:2px 0}
+.stage-form:has(:focus) label:not(:focus-within){opacity:.35;filter:blur(1.5px);transform:scale(.97)}
+.stage-form label:focus-within{border-color:var(--accent);transform:scale(1.03)}
+
+/* ========================================================================
+   U7 · FITTS'S LAW
+   ======================================================================== */
+.fit-arena{position:relative;width:100%;height:170px;background:#101016;border-radius:14px;overflow:hidden;touch-action:manipulation}
+.fit-t{position:absolute;border-radius:50%;background:var(--ok);border:0;cursor:pointer;transition:left .25s var(--ease-out),top .25s var(--ease-out)}
+.rng{display:flex;gap:10px;align-items:center;width:100%}.rng input{flex:1}
+
+/* ========================================================================
+   U8 · HICK'S LAW
+   ======================================================================== */
+.hk-opts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.hk-opts span{padding:6px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:13px;
+  animation:in .35s var(--spring) backwards}
+.hk-opts span.dim{opacity:.35}
+.hk-opts span.main{background:var(--accent);border-color:var(--accent)}
+@keyframes in{from{opacity:0;transform:scale(.5)}}
+.big{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* ========================================================================
+   U9 · DOHERTY THRESHOLD
+   ======================================================================== */
+.dh{display:grid;gap:8px;width:100%}
+.dh .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dh .ms{font-variant-numeric:tabular-nums;font-weight:700;min-width:70px;text-align:right}
+.ms.good{color:var(--ok)}.ms.bad{color:var(--danger)}
+.dh .btn{flex:1;padding:10px;font-size:13px}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* U10 */
+.tip10{width:100%;display:grid;gap:8px}
+.tip10 textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:10px;font:inherit;resize:vertical}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UI Motion Lab</h1>
+  <p>Videodagi 19 ta effekt — kutubxonasiz HTML/CSS/JS. Sinab ko'ring: bosing, tutib turing, suring.</p>
+</header>
+
+<div class="chips" role="group" aria-label="Filtr">
+  <button class="chip" data-f="all" aria-pressed="true">Hammasi</button>
+  <button class="chip" data-f="t" aria-pressed="false">Transitionlar (10)</button>
+  <button class="chip" data-f="u" aria-pressed="false">UI/UX maslahatlar (9)</button>
+</div>
+
+<main class="grid">
+
+<!-- ═════════════════ 10 ta HIGH CRAFT TRANSITION ═════════════════ -->
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T1</span>Toggle squash</h2>
+  <div class="stage"><button class="sw" id="sw" role="switch" aria-checked="false" aria-label="Bildirishnoma"><span class="thumb"></span></button></div>
+  <p class="how">Bosib turganda <b>thumb yassilanadi</b>, qo'yib yuborganda spring bilan joyiga o'tadi.</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T2</span>Hold to confirm</h2>
+  <div class="stage"><button class="hold" id="hold"><span class="fill"></span><span class="lbl">O'chirish uchun bosib turing</span></button></div>
+  <p class="how"><b>1.2 soniya</b> bosib turing — to'lib bo'lgach o'chadi. Erta qo'yib yuborsangiz qaytadi. Klaviatura: Space/Enter ni tutib turing.</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T3</span>Magnetic button</h2>
+  <div class="stage"><div class="mag-zone" id="magz"><button class="mag" id="mag"><span>Meni tuting</span></button></div></div>
+  <p class="how">Kursor/barmoq yaqinlashganda tugma <b>unga qarab tortiladi</b>, ketganda spring bilan qaytadi.</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T4</span>Tap pill glide</h2>
+  <div class="stage">
+    <div class="tabs" id="tabs" role="tablist">
+      <span class="pill"></span>
+      <button role="tab" aria-selected="true">Bosh</button>
+      <button role="tab" aria-selected="false">Qidiruv</button>
+      <button role="tab" aria-selected="false">Profil</button>
+    </div>
+  </div>
+  <p class="how">Faol "pill" tablar orasida <b>sirpanib</b> o'tadi (transform + width).</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T5</span>Skeleton handoff</h2>
+  <div class="stage" style="gap:12px;grid-auto-flow:row">
+    <div class="sk-wrap" id="sk">
+      <div class="skel sk-row"><div class="sk-av"></div><div style="flex:1"><div class="sk-l" style="width:70%"></div><div class="sk-l" style="width:45%"></div></div></div>
+      <div class="real sk-row"><div class="av">JD</div><div><b>Jasur Dev</b><div class="small">Frontend · Toshkent</div></div></div>
+    </div>
+    <button class="btn ghost" id="skBtn">Qayta yuklash</button>
+  </div>
+  <p class="how">Skeleton va kontent <b>bir katakda</b> turadi — o'lcham sakramaydi, faqat crossfade + blur.</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T6</span>Button to progress</h2>
+  <div class="stage"><button class="bp" id="bp"><span class="bar"></span><span class="lbl">Yuklab olish</span>
+    <svg viewBox="0 0 26 26"><path d="M5 13.5l5.5 5.5L21 8"/></svg></button></div>
+  <p class="how">Tugma <b>progress bar</b>ga aylanadi, tugagach ✓ doiraga torayadi.</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T7</span>Origin-aware menu</h2>
+  <div class="stage" style="place-items:start stretch">
+    <div class="om" id="om">
+      <div class="om-row">
+        <button class="om-t" aria-label="Menyu">⋯</button>
+        <button class="om-t" aria-label="Menyu">⋯</button>
+        <button class="om-t" aria-label="Menyu">⋯</button>
+      </div>
+      <div class="om-menu" role="menu">
+        <button role="menuitem">✏️ Tahrirlash</button><button role="menuitem">📋 Nusxa</button><button role="menuitem">🗑 O'chirish</button>
+      </div>
+    </div>
+  </div>
+  <p class="how">Menyu <b>qaysi tugmadan ochilsa, o'sha nuqtadan</b> o'sib chiqadi (<code>transform-origin</code>).</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T8</span>Search expand</h2>
+  <div class="stage"><div class="se" id="se">
+    <button aria-label="Qidirish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <input placeholder="Qidirish…" aria-label="Qidiruv">
+  </div></div>
+  <p class="how">Ikonka bosilganda <b>capsule kengayib</b> input ochiladi. Esc yoki tashqariga bosish — yopadi.</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T9</span>Velocity tilt</h2>
+  <div class="stage"><div class="vt-zone" id="vt"><div class="vt-card" id="vtc">Tez suring</div></div></div>
+  <p class="how">Karta <b>kursor tezligiga</b> qarab egiladi; to'xtaganda yumshoq tekislanadi.</p>
+</section>
+
+<section class="demo" data-g="t">
+  <h2><span class="num">T10</span>Liquid heart</h2>
+  <div class="stage">
+    <button class="lh" id="lh" aria-pressed="false" aria-label="Yoqtirish">
+      <svg viewBox="0 0 24 24">
+        <defs><clipPath id="heartClip"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></clipPath></defs>
+        <g clip-path="url(#heartClip)"><g class="liquid">
+          <path class="wave b" fill="#ff8aa0" d="M0 4 Q6 0 12 4 T24 4 T36 4 T48 4 T60 4 T72 4 V34 H0Z"/>
+          <path class="wave"   fill="#ff5c7a" d="M0 5 Q6 9 12 5 T24 5 T36 5 T48 5 T60 5 T72 5 V34 H0Z"/>
+        </g></g>
+        <path class="outline" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg><span id="lhn">128</span>
+    </button>
+  </div>
+  <p class="how">Yurak <b>suyuqlik bilan to'ladi</b> (to'lqinli SVG clipPath). Qayta bossangiz bo'shaydi.</p>
+</section>
+
+<!-- ═════════════════ 10 ta UI/UX MASLAHAT ═════════════════ -->
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U1</span>Pulse to confirm</h2>
+  <div class="stage"><button class="pc" id="pc" aria-label="Tasdiqlash"><div class="ico-stack">
+    <svg viewBox="0 0 24 24" style="opacity:1"><path d="M12 5v14M5 12h14"/></svg>
+    <svg viewBox="0 0 24 24" style="opacity:0;transform:scale(.4);filter:blur(5px)"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+  </div></button></div>
+  <p class="how">Bosilganda <b>halqa tarqaladi</b> + rang o'zgaradi — "qabul qilindi" degan darhol javob.</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U2</span>Expand the same element</h2>
+  <div class="stage"><div class="ex-list" id="ex">
+    <div class="ex"><div class="th" style="background:linear-gradient(135deg,#7c5cff,#3ddc97)"></div><div class="tt">Tog' sayohati</div><div class="dd">Bir xil element kattalashadi — modal yo'q, kontekst yo'qolmaydi.</div></div>
+    <div class="ex"><div class="th" style="background:linear-gradient(135deg,#ff5c7a,#ffc857)"></div><div class="tt">Shahar kechasi</div><div class="dd">Sarlavha ham, rasm ham o'zi siljib joyini topadi.</div></div>
+  </div></div>
+  <p class="how">Karta bosilganda <b>o'sha elementning o'zi</b> kattalashadi.</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U3</span>Crossfade icons w/ blur</h2>
+  <div class="stage"><div class="cf-row">
+    <button class="cf" aria-label="Play/Pause"><div class="ico-stack">
+      <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="#fff"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></div></button>
+    <button class="cf" aria-label="Menyu/Yopish"><div class="ico-stack">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div></button>
+  </div></div>
+  <p class="how">Ikki ikonka ustma-ust: <b>opacity + scale + rotate + blur</b> bilan almashadi.</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U4</span>Rubber band past the edge</h2>
+  <div class="stage" style="display:block">
+    <div class="rb" id="rb"><div class="rb-track">
+      <div class="rb-slide" style="background:#2b2260">1</div><div class="rb-slide" style="background:#5a2236">2</div><div class="rb-slide" style="background:#16503c">3</div>
+    </div></div>
+    <div class="dots" id="rbd"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <p class="how">Chetdan o'tib tortsangiz <b>qarshilik</b> oshadi, qo'yib yuborsangiz rezinkadek qaytadi.</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U5</span>Reveal with masks</h2>
+  <div class="stage rv" id="rv" style="display:block">
+    <div class="rv-title">Maska bilan<br>ochiladigan matn</div><div class="rv-img"></div>
+    <button class="btn ghost" id="rvBtn" style="margin-top:12px;padding:8px 14px">Qayta o'ynash</button>
+  </div>
+  <p class="how"><b>mask-image</b> gradienti siljiydi (matn), <b>clip-path</b> doirasi kengayadi (rasm).</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U6</span>Stage the focus</h2>
+  <div class="stage"><div class="stage-form">
+    <label><span>Ism</span><input placeholder="Ismingiz"></label>
+    <label><span>Email</span><input type="email" placeholder="you@mail.com"></label>
+    <label><span>Parol</span><input type="password" placeholder="••••••"></label>
+  </div></div>
+  <p class="how">Maydonga fokus bo'lganda <b>qolganlari xira va blur</b> bo'ladi. Sof CSS (<code>:has</code>).</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U7</span>Fitts's Law</h2>
+  <div class="stage" style="display:block"><div class="fit-arena" id="fit"><button class="fit-t" id="fitT" aria-label="Nishon"></button></div>
+    <div class="rng" style="margin-top:10px"><span class="small">Nishon:</span><input type="range" id="fitS" min="16" max="80" value="40"><b id="fitSv">40px</b></div>
+    <div class="small" id="fitR" style="margin-top:6px">Nishonlarni bosing — o'rtacha vaqt shu yerda.</div></div>
+  <p class="how">Nishon <b>kattaroq va yaqinroq</b> bo'lsa, tezroq bosiladi. Slider bilan o'zingiz tekshiring.</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U8</span>Hick's Law</h2>
+  <div class="stage" style="display:block">
+    <div class="rng"><span class="small">Variantlar:</span><input type="range" id="hkN" min="2" max="24" value="12"><b id="hkNv">12</b></div>
+    <div class="hk-opts" id="hkO"></div>
+    <label class="small"><input type="checkbox" id="hkM"> Asosiy variantni ajratish</label>
+    <div style="margin-top:8px">Qaror vaqti ≈ <span class="big" id="hkT">0.74</span> s</div>
+  </div>
+  <p class="how">T = 0.2·log₂(n+1). <b>Variant kam</b> yoki bittasi ajratilgan bo'lsa, qaror tezlashadi.</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U9</span>Doherty threshold (&lt;400ms)</h2>
+  <div class="stage"><div class="dh">
+    <div class="row"><button class="btn" data-m="fast">Tez (80ms)</button><span class="ms" id="d-fast">—</span></div>
+    <div class="row"><button class="btn" data-m="slow">Sekin, jimgina</button><span class="ms" id="d-slow">—</span></div>
+    <div class="row"><button class="btn" data-m="opt">Sekin + optimistik</button><span class="ms" id="d-opt">—</span></div>
+    <div class="small" id="dhS">Bosing va qaysi biri "tez" tuyulishini sezing.</div>
+  </div></div>
+  <p class="how">400ms dan oshsa foydalanuvchi kutganini sezadi. Yechim: <b>darhol vizual javob</b> (optimistik UI).</p>
+</section>
+
+<section class="demo" data-g="u">
+  <h2><span class="num">U10</span>Sizning tipingiz 💡</h2>
+  <div class="stage"><div class="tip10">
+    <textarea id="tipTa" placeholder="Videodagi #10: o'zingizning UI/UX maslahatingizni yozing…"></textarea>
+    <button class="btn" id="tipBtn">Saqlash</button><div class="small" id="tipOut"></div>
+  </div></div>
+  <p class="how">Muallif #10 ni izohga qoldirgan edi — bu joy sizniki (brauzerda saqlanadi).</p>
+</section>
+
+</main>
+
+<script>
+/* ========================================================================
+   YORDAMCHILAR
+   ======================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const haptic = (ms = 15) => navigator.vibrate && navigator.vibrate(ms);
+
+/* Filtr chiplari */
+$$('.chip').forEach(c => c.onclick = () => {
+  $$('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+  $$('.demo').forEach(d => d.hidden = c.dataset.f !== 'all' && d.dataset.g !== c.dataset.f);
+});
+
+/* ======================= DEMO T1 · Toggle squash =======================
+   pointerdown → .pressed (thumb kengayadi), click → aria-checked almashadi.
+   Holat aria-checked da turadi: CSS ham, ekran o'qigichlar ham shuni ishlatadi. */
+(() => {
+  const sw = $('#sw');
+  sw.addEventListener('pointerdown', () => sw.classList.add('pressed'));
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(e => sw.addEventListener(e, () => sw.classList.remove('pressed')));
+  sw.addEventListener('click', () => { sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') !== 'true'); haptic(10); });
+})();
+
+/* ======================= DEMO T2 · Hold to confirm =======================
+   requestAnimationFrame bilan vaqtni o'lchaymiz (setTimeout emas) — progress
+   (--p) har kadrda yangilanadi. Qo'yib yuborilsa --p=0 ga CSS transition qaytaradi. */
+(() => {
+  const btn = $('#hold'), lbl = $('.lbl', btn), HOLD_MS = 1200;
+  let raf = 0, t0 = 0, active = false, done = false;
+
+  const tick = now => {
+    if (!active) return;
+    const p = clamp((now - t0) / HOLD_MS, 0, 1);
+    btn.style.setProperty('--p', p);
+    lbl.textContent = p < 1 ? 'Tutib turing… ' + Math.round(p * 100) + '%' : '';
+    if (p >= 1) return finish();
+    raf = requestAnimationFrame(tick);
+  };
+  const start = () => {
+    if (done || active) return;
+    active = true; t0 = performance.now();
+    btn.classList.add('holding'); raf = requestAnimationFrame(tick);
+  };
+  const cancel = () => {
+    if (!active) return;
+    active = false; cancelAnimationFrame(raf);
+    btn.classList.remove('holding'); btn.style.setProperty('--p', 0);
+    lbl.textContent = "O'chirish uchun bosib turing";
+    btn.classList.add('shake'); setTimeout(() => btn.classList.remove('shake'), 400);
+  };
+  const finish = () => {
+    active = false; done = true; haptic(40);
+    btn.classList.remove('holding'); btn.classList.add('done'); lbl.textContent = "✓ O'chirildi";
+    setTimeout(() => { done = false; btn.classList.remove('done'); btn.style.setProperty('--p', 0); lbl.textContent = "O'chirish uchun bosib turing"; }, 1800);
+  };
+
+  btn.addEventListener('pointerdown', e => { btn.setPointerCapture(e.pointerId); start(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(e => btn.addEventListener(e, cancel));
+  btn.addEventListener('contextmenu', e => e.preventDefault());  // mobil "long-press" menyusini o'chiramiz
+  // Klaviatura: Space/Enter tutib turish (e.repeat ni e'tiborsiz qoldiramiz)
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+  btn.addEventListener('keyup',   e => { if (e.key === ' ' || e.key === 'Enter') cancel(); });
+})();
+
+/* ======================= DEMO T3 · Magnetic button =======================
+   Zona markazidan kursorgacha masofa × 0.3 = tugma siljishi; matn 0.5 — parallaks. */
+(() => {
+  const zone = $('#magz'), btn = $('#mag'), txt = $('span', btn);
+  zone.addEventListener('pointermove', e => {
+    const r = btn.getBoundingClientRect();
+    const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    btn.classList.add('active');
+    btn.style.transform = `translate(${dx * .3}px,${dy * .3}px)`;
+    txt.style.transform = `translate(${dx * .15}px,${dy * .15}px)`;
+  });
+  zone.addEventListener('pointerleave', () => {
+    btn.classList.remove('active'); btn.style.transform = ''; txt.style.transform = '';
+  });
+})();
+
+/* ======================= DEMO T4 · Tap pill glide =======================
+   Pill'ning o'rni va kengligi — bosilgan tab'ning offsetLeft/offsetWidth'idan. */
+(() => {
+  const box = $('#tabs'), pill = $('.pill', box), tabs = $$('button', box);
+  const move = t => { pill.style.width = t.offsetWidth + 'px'; pill.style.transform = `translateX(${t.offsetLeft}px)`; };
+  tabs.forEach(t => t.onclick = () => { tabs.forEach(x => x.setAttribute('aria-selected', x === t)); move(t); });
+  move(tabs[0]);
+  addEventListener('resize', () => move(tabs.find(t => t.getAttribute('aria-selected') === 'true')));
+})();
+
+/* ======================= DEMO T5 · Skeleton handoff ======================= */
+(() => {
+  const w = $('#sk'), btn = $('#skBtn');
+  const load = () => { w.classList.remove('loaded'); setTimeout(() => w.classList.add('loaded'), 1600); };
+  btn.onclick = load; load();
+})();
+
+/* ======================= DEMO T6 · Button to progress =======================
+   idle → loading (bar to'ladi, label foiz) → done (✓ doira) → idle */
+(() => {
+  const b = $('#bp'), bar = $('.bar', b), lbl = $('.lbl', b);
+  b.onclick = () => {
+    if (b.classList.contains('loading') || b.classList.contains('done')) return;
+    b.classList.add('loading'); let p = 0;
+    const id = setInterval(() => {
+      p = Math.min(100, p + Math.random() * 9 + 2);          // notekis tezlik — haqiqiyroq ko'rinadi
+      bar.style.transform = `scaleX(${p / 100})`; lbl.textContent = Math.round(p) + '%';
+      if (p >= 100) {
+        clearInterval(id); haptic(30);
+        b.classList.remove('loading'); b.classList.add('done');
+        setTimeout(() => { b.classList.remove('done'); bar.style.transform = 'scaleX(0)'; lbl.textContent = 'Yuklab olish'; }, 1800);
+      }
+    }, 90);
+  };
+})();
+
+/* ======================= DEMO T7 · Origin-aware menu ======================= */
+(() => {
+  const wrap = $('#om'), menu = $('.om-menu', wrap), trig = $$('.om-t', wrap);
+  let cur = null;
+  const close = () => { menu.classList.remove('open'); cur = null; };
+  trig.forEach(t => t.addEventListener('click', e => {
+    e.stopPropagation();
+    if (cur === t) return close();
+    const w = wrap.getBoundingClientRect(), r = t.getBoundingClientRect();
+    const cx = r.left - w.left + r.width / 2;                          // tugma markazi (wrap ichida)
+    const left = clamp(cx - menu.offsetWidth / 2, 0, w.width - menu.offsetWidth);
+    menu.style.left = left + 'px'; menu.style.top = (r.bottom - w.top + 8) + 'px';
+    menu.style.transformOrigin = `${cx - left}px 0`;                   // ← asosiy hiyla
+    menu.classList.add('open'); cur = t;
+  }));
+  document.addEventListener('click', close);
+  menu.addEventListener('click', close);
+})();
+
+/* ======================= DEMO T8 · Search expand ======================= */
+(() => {
+  const box = $('#se'), input = $('input', box);
+  const open = () => { box.classList.add('open'); input.focus(); };
+  const close = () => { box.classList.remove('open'); input.blur(); };
+  $('button', box).onclick = () => box.classList.contains('open') ? close() : open();
+  input.addEventListener('keydown', e => e.key === 'Escape' && close());
+  input.addEventListener('blur', () => !input.value && box.classList.remove('open'));
+})();
+
+/* ======================= DEMO T9 · Velocity tilt =======================
+   Tezlik = piksel / ms. Burchak = tezlik × koeffitsient (clamp), har kadrda
+   joriy qiymat nishonga lerp qilinadi, nishon esa sekin so'nadi. */
+(() => {
+  const zone = $('#vt'), card = $('#vtc');
+  let rx = 0, ry = 0, tx = 0, ty = 0, lx, ly, lt, raf = 0;
+  const loop = () => {
+    rx += (tx - rx) * .15; ry += (ty - ry) * .15; tx *= .88; ty *= .88;     // lerp + so'nish
+    card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    if (Math.abs(rx) + Math.abs(ry) + Math.abs(tx) + Math.abs(ty) > .02) raf = requestAnimationFrame(loop);
+    else { raf = 0; card.style.transform = ''; }
+  };
+  zone.addEventListener('pointermove', e => {
+    if (lt != null) {
+      const dt = Math.max(e.timeStamp - lt, 1);
+      ty = clamp(((e.clientX - lx) / dt) * 14, -28, 28);
+      tx = clamp(-((e.clientY - ly) / dt) * 14, -28, 28);
+    }
+    lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+    if (!raf) raf = requestAnimationFrame(loop);
+  });
+  zone.addEventListener('pointerleave', () => { lt = null; });
+})();
+
+/* ======================= DEMO T10 · Liquid heart ======================= */
+(() => {
+  const b = $('#lh'), n = $('#lhn'); let c = 128;
+  b.onclick = () => {
+    const on = b.classList.toggle('liked');
+    b.setAttribute('aria-pressed', on); n.textContent = (c += on ? 1 : -1);
+    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); haptic(on ? 25 : 8);
+  };
+})();
+
+/* ======================= DEMO U1 · Pulse to confirm ======================= */
+(() => {
+  const b = $('#pc'), [plus, check] = $$('svg', b); let t;
+  const show = (el, on) => { el.style.opacity = on ? 1 : 0; el.style.transform = on ? 'none' : 'scale(.4)'; el.style.filter = on ? 'none' : 'blur(5px)'; };
+  b.onclick = () => {
+    clearTimeout(t); b.classList.remove('ok'); void b.offsetWidth;        // animatsiyani qayta ishga tushirish
+    b.classList.add('ok'); show(plus, false); show(check, true); haptic(20);
+    t = setTimeout(() => { b.classList.remove('ok'); show(plus, true); show(check, false); }, 1800);
+  };
+})();
+
+/* ======================= DEMO U2 · Expand the same element ======================= */
+(() => {
+  const items = $$('#ex .ex');
+  items.forEach(i => i.onclick = () => { const o = i.classList.contains('open'); items.forEach(x => x.classList.remove('open')); if (!o) i.classList.add('open'); });
+})();
+
+/* ======================= DEMO U3 · Crossfade icons ======================= */
+$$('.cf').forEach(b => b.onclick = () => b.classList.toggle('on'));
+
+/* ======================= DEMO U4 · Rubber band =======================
+   Formula: rubber(over, dim) = (1 − 1/(over·c/dim + 1)) · dim   (iOS'dagi kabi)
+   Chegaradan qancha o'tsak, shuncha "og'ir" bo'ladi. */
+(() => {
+  const vp = $('#rb'), track = $('.rb-track', vp), dots = $$('#rbd i'), N = dots.length;
+  let i = 0, x0 = 0, dx = 0, drag = false, lx = 0, lt = 0, vel = 0;
+  const rubber = (o, d) => (1 - 1 / ((o * .55) / d + 1)) * d;
+  const set = (px, anim) => {
+    track.style.transition = anim ? 'transform .55s cubic-bezier(.2,1.25,.4,1)' : 'none';
+    track.style.transform = `translateX(${px}px)`;
+  };
+  vp.addEventListener('pointerdown', e => { drag = true; x0 = lx = e.clientX; lt = e.timeStamp; vp.setPointerCapture(e.pointerId); vp.style.cursor = 'grabbing'; });
+  vp.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const w = vp.clientWidth; dx = e.clientX - x0;
+    vel = (e.clientX - lx) / Math.max(e.timeStamp - lt, 1); lx = e.clientX; lt = e.timeStamp;
+    let pos = -i * w + dx, min = -(N - 1) * w;
+    if (pos > 0) pos = rubber(pos, w);                    // chap chetdan o'tdi
+    else if (pos < min) pos = min - rubber(min - pos, w); // o'ng chetdan o'tdi
+    set(pos, false);
+  });
+  const end = () => {
+    if (!drag) return; drag = false; vp.style.cursor = '';
+    const w = vp.clientWidth;
+    if ((dx < -w * .2 || vel < -.5) && i < N - 1) i++;
+    else if ((dx > w * .2 || vel > .5) && i > 0) i--;
+    dots.forEach((d, k) => d.classList.toggle('on', k === i)); dx = 0; set(-i * w, true);
+  };
+  ['pointerup', 'pointercancel'].forEach(e => vp.addEventListener(e, end));
+})();
+
+/* ======================= DEMO U5 · Reveal with masks ======================= */
+(() => {
+  const el = $('#rv'), play = () => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); };
+  $('#rvBtn').onclick = play; play();
+})();
+
+/* U6 · Stage the focus — JS kerak emas, hammasi CSS (:has + :focus-within). */
+
+/* ======================= DEMO U7 · Fitts's Law ======================= */
+(() => {
+  const arena = $('#fit'), t = $('#fitT'), s = $('#fitS'), res = $('#fitR'); let t0 = 0, times = [];
+  const size = () => { t.style.width = t.style.height = s.value + 'px'; $('#fitSv').textContent = s.value + 'px'; };
+  const place = () => {
+    const w = arena.clientWidth - +s.value, h = arena.clientHeight - +s.value;
+    t.style.left = Math.random() * w + 'px'; t.style.top = Math.random() * h + 'px'; t0 = performance.now();
+  };
+  s.oninput = () => { size(); times = []; place(); };
+  t.onclick = () => {
+    times.push(performance.now() - t0); times = times.slice(-6);
+    res.textContent = `O'rtacha: ${Math.round(times.reduce((a, b) => a + b) / times.length)} ms · nishon ${s.value}px`;
+    place();
+  };
+  size(); place();
+})();
+
+/* ======================= DEMO U8 · Hick's Law ======================= */
+(() => {
+  const n = $('#hkN'), m = $('#hkM'), box = $('#hkO');
+  const render = () => {
+    const c = +n.value; $('#hkNv').textContent = c;
+    box.innerHTML = '';
+    for (let k = 1; k <= c; k++) {
+      const s = document.createElement('span'); s.textContent = 'Variant ' + k;
+      s.style.animationDelay = k * 15 + 'ms';
+      if (m.checked) s.className = k === 1 ? 'main' : 'dim';
+      box.append(s);
+    }
+    // Ajratilgan bo'lsa, foydalanuvchi amalda ~2 variantdan tanlaydi (asosiy yoki "boshqa")
+    const eff = m.checked ? 2 : c;
+    $('#hkT').textContent = (0.2 * Math.log2(eff + 1)).toFixed(2);
+  };
+  n.oninput = m.onchange = render; render();
+})();
+
+/* ======================= DEMO U9 · Doherty threshold =======================
+   "Feedback vaqti" = bosishdan foydalanuvchi BIRINCHI vizual o'zgarishni ko'rguncha. */
+(() => {
+  const status = $('#dhS');
+  const report = (id, ms) => { const e = $('#d-' + id); e.textContent = Math.round(ms) + ' ms'; e.className = 'ms ' + (ms < 400 ? 'good' : 'bad'); };
+  $$('.dh .btn').forEach(b => b.onclick = () => {
+    const m = b.dataset.m, t0 = performance.now(), label = b.textContent;
+    if (m === 'fast') { setTimeout(() => { b.textContent = 'Saqlandi ✓'; report('fast', performance.now() - t0); }, 80); }
+    if (m === 'slow') { setTimeout(() => { b.textContent = 'Saqlandi ✓'; report('slow', performance.now() - t0); }, 1500); }
+    if (m === 'opt')  {
+      b.innerHTML = '<span class="spin"></span>Saqlanmoqda'; report('opt', performance.now() - t0);   // darhol javob!
+      setTimeout(() => { b.textContent = 'Saqlandi ✓'; }, 1500);
+    }
+    status.textContent = m === 'slow' ? '1.5s jimlik… buzilganmi? deb o\'ylaysiz.' : m === 'opt' ? 'Natija sekin, lekin darhol javob bor — kutish yengil.' : 'Bu — silliq.';
+    setTimeout(() => { b.textContent = label; }, 3000);
+  });
+})();
+
+/* ======================= DEMO U10 · Sizning tipingiz ======================= */
+(() => {
+  const ta = $('#tipTa'), out = $('#tipOut'), KEY = 'uimotion.tip10';
+  ta.value = localStorage.getItem(KEY) || '';
+  $('#tipBtn').onclick = () => { localStorage.setItem(KEY, ta.value); out.textContent = 'Saqlandi ✓'; setTimeout(() => out.textContent = '', 1500); };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+# UI Motion Lab
+
+Instagram videolaridagi **19 ta UI/UX mikro-animatsiya** — kutubxonasiz HTML + CSS + JS.
+
+**Ishga tushirish:** `index.html` ni brauzerda oching (build kerak emas).
+GitHub Pages: `main` ga push qiling → `.github/workflows/pages.yml` o'zi joylaydi
+(Settings → Pages → Source: **GitHub Actions**).
+
+## Ichida nima bor
+
+**Transitionlar (T1–T10):** Toggle squash · Hold to confirm · Magnetic button · Tap pill glide · Skeleton handoff · Button→progress · Origin-aware menu · Search expand · Velocity tilt · Liquid heart
+
+**UI/UX maslahatlar (U1–U9, +U10 sizniki):** Pulse to confirm · Expand the same element · Crossfade icons w/ blur · Rubber band past the edge · Reveal with masks · Stage the focus · Fitts's Law · Hick's Law · Doherty threshold
+
+## Fayllar
+
+| Yo'l | Mazmun |
+|---|---|
+| `index.html` | Barcha demolar, har biri izohlangan |
+| `docs/PORTING.md` | JS / React / Vue / Svelte / Tailwind ga o'tkazish qo'llanmasi |
+| `react/` | Tayyor React komponentlar (HoldToConfirm, MagneticButton, ToggleSquash, useVelocityTilt) |
+| `.github/workflows/pages.yml` | GitHub Pages ga avtomatik deploy |
+
+> Eslatma: bu demolar videodagi effektlarning nomlari asosida qayta yaratilgan — originalning kodi emas.

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UI Motion Lab — 19 ta mikro-animatsiya (HTML/CSS/JS)</title>
+<meta name="claude:search" content="Interactive gallery of 19 UI micro-interactions: hold-to-confirm button, toggle squash, magnetic button, liquid heart, rubber band carousel, skeleton loading and UX laws demos. Dark themed cards you can tap and drag. Also known as UI motion playground or animation cheat sheet.">
 <!--
   UI MOTION LAB
   =============
@@ -813,8 +814,9 @@ $$('.cf').forEach(b => b.onclick = () => b.classList.toggle('on'));
 /* ======================= DEMO U10 · Sizning tipingiz ======================= */
 (() => {
   const ta = $('#tipTa'), out = $('#tipOut'), KEY = 'uimotion.tip10';
-  ta.value = localStorage.getItem(KEY) || '';
-  $('#tipBtn').onclick = () => { localStorage.setItem(KEY, ta.value); out.textContent = 'Saqlandi ✓'; setTimeout(() => out.textContent = '', 1500); };
+  let saved=''; try { saved = localStorage.getItem(KEY) || ''; } catch (e) {}
+  ta.value = saved;
+  $('#tipBtn').onclick = () => { try { localStorage.setItem(KEY, ta.value); } catch (e) {} out.textContent = 'Saqlandi ✓'; setTimeout(() => out.textContent = '', 1500); };
 })();
 </script>
 </body>

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bozor — Marketplace UI demo</title>
+<meta name="claude:search" content="Interactive online marketplace demo in Uzbek: product grid with filters and sorting, wishlist hearts, add-to-cart with fly animation and quantity stepper, cart drawer with promo code and free shipping bar, and an add-payment-card form with a live flipping card preview. Dark themed mobile-first e-commerce prototype.">
+<!--
+  MARKETPLACE DEMO
+  ================
+  index.html dagi mikro-animatsiyalar asosida qurilgan to'liq oqim:
+  katalog → savat → karta qo'shish → to'lov. Kutubxonasiz, bitta fayl.
+  Ma'lumotlar mock (PRODUCTS massivi) — o'z API'ngizga ulash uchun faqat `PRODUCTS` va `pay()` ni almashtiring.
+-->
+<style>
+:root{--bg:#0a0a0f;--card:#14141c;--card2:#1c1c27;--line:#2a2a38;--text:#ececf4;--muted:#8b8ba0;
+  --accent:#7c5cff;--ok:#3ddc97;--danger:#ff5c7a;--warn:#ffc857;
+  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:max(40px,env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto;padding:0 14px}
+
+/* ---------- Header ---------- */
+header{position:sticky;top:0;z-index:20;background:#0a0a0fe6;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:10px;height:62px}
+.logo{font-weight:900;font-size:20px;letter-spacing:-.03em;margin-right:auto}.logo b{color:var(--accent)}
+.se{display:flex;align-items:center;height:44px;width:44px;border-radius:99px;background:var(--card);border:1px solid var(--line);overflow:hidden;
+  transition:width .5s var(--ease),border-color .3s}
+.se.open{width:min(62vw,300px);border-color:var(--accent)}
+.se button{flex:none;width:42px;height:42px;border:0;background:none;display:grid;place-items:center}
+.se input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;opacity:0;padding-right:12px;transition:opacity .25s}
+.se.open input{opacity:1;transition-delay:.12s}
+.ib{position:relative;width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:99px;background:var(--danger);font-size:11px;font-weight:800;
+  display:grid;place-items:center;padding:0 5px;transform:scale(0);transition:transform .35s var(--spring)}
+.badge.on{transform:scale(1)}
+.badge.bump{animation:bump .4s var(--spring)}
+@keyframes bump{50%{transform:scale(1.5)}}
+
+/* ---------- Toolbar ---------- */
+.tools{display:flex;gap:10px;align-items:center;padding:14px 0 6px}
+.tabs{position:relative;display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--card);overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .pill{position:absolute;top:4px;bottom:4px;left:0;border-radius:99px;background:var(--accent);transition:transform .5s var(--spring),width .5s var(--spring)}
+.tabs button{position:relative;z-index:1;flex:none;border:0;background:none;padding:8px 14px;border-radius:99px;color:var(--muted);font-weight:600;white-space:nowrap;transition:color .3s}
+.tabs button[aria-selected=true]{color:#fff}
+.sortw{position:relative}
+.sortb{height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);white-space:nowrap}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:200px;padding:6px;border-radius:16px;background:#262636;border:1px solid var(--line);
+  box-shadow:0 20px 40px #0009;opacity:0;transform:scale(.4);transform-origin:90% 0;pointer-events:none;transition:opacity .2s,transform .35s var(--spring);z-index:30}
+.menu.open{opacity:1;transform:none;pointer-events:auto}
+.menu button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:10px}
+.menu button:hover{background:#ffffff12}.menu button[aria-checked=true]{color:var(--accent);font-weight:700}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0 14px;align-items:center}
+.f{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--muted);transition:all .25s}
+.f[aria-pressed=true]{background:#7c5cff26;border-color:var(--accent);color:#fff}
+.count{margin-left:auto;font-size:13px;color:var(--muted)}
+
+/* ---------- Grid & cards ---------- */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+@media(min-width:700px){.grid{gap:16px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}}
+.p{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;
+  animation:rise .5s var(--ease) backwards;transition:transform .3s var(--ease),border-color .3s}
+.p:hover{transform:translateY(-3px);border-color:#3b3b52}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.img{position:relative;aspect-ratio:1/1;display:grid;place-items:center;font-size:clamp(46px,9vw,72px)}
+.img span{transition:transform .5s var(--spring)}.p:hover .img span{transform:scale(1.12) rotate(-4deg)}
+.disc{position:absolute;left:10px;top:10px;background:var(--danger);font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px}
+.low{position:absolute;left:10px;bottom:10px;background:#000a;font-size:11px;padding:3px 8px;border-radius:99px;color:var(--warn)}
+.body{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.title{font-weight:600;font-size:14px;line-height:1.3;min-height:36px}
+.rate{font-size:12px;color:var(--muted)}.rate b{color:var(--warn)}
+.price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.price b{font-size:16px}.price s{font-size:12px;color:var(--muted)}
+.act{margin-top:auto;height:42px;position:relative}
+.add{width:100%;height:42px;border:0;border-radius:12px;background:var(--accent);font-weight:700;transition:transform .2s var(--spring),background .3s}
+.add:active{transform:scale(.95)}
+.step{display:flex;align-items:center;justify-content:space-between;height:42px;border-radius:12px;background:#7c5cff26;border:1px solid var(--accent);padding:0 4px;animation:pop .4s var(--spring)}
+@keyframes pop{from{transform:scale(.8);opacity:.3}}
+.step button{width:36px;height:34px;border:0;border-radius:9px;background:none;font-size:20px;font-weight:700}
+.step button:active{background:#ffffff18}
+.step output{font-weight:800;min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+/* Wishlist: liquid heart (mini) */
+.heart{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:#000a;display:grid;place-items:center;z-index:2}
+.heart svg{width:24px;height:24px;overflow:visible}
+.heart .o{fill:none;stroke:#fff;stroke-width:1.6;transition:stroke .3s}
+.heart .lq{transform:translateY(27px);transition:transform .9s cubic-bezier(.3,.9,.3,1)}
+.heart.on .lq{transform:translateY(-3px)}.heart.on .o{stroke:var(--danger)}
+.heart .w{animation:wave 1.4s linear infinite}@keyframes wave{to{transform:translateX(-24px)}}
+.heart.pop svg{animation:hp .5s var(--spring)}@keyframes hp{0%{transform:scale(.7)}60%{transform:scale(1.25)}}
+/* Skeleton */
+.sk{background:linear-gradient(100deg,#222230 30%,#2e2e42 50%,#222230 70%);background-size:200% 100%;animation:sh 1.3s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.skl{height:12px;border-radius:6px;margin:4px 0}
+.empty{grid-column:1/-1;text-align:center;padding:60px 10px;color:var(--muted)}.empty big{display:block;font-size:48px}
+
+/* fly dot */
+.fly{position:fixed;z-index:100;width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;pointer-events:none;box-shadow:0 0 0 4px #7c5cff44}
+
+/* ---------- Drawer / sheets ---------- */
+.ov{position:fixed;inset:0;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s;z-index:40}
+.ov.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;z-index:41;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;
+  transition:transform .5s var(--ease);right:0;top:0;bottom:0;width:min(420px,100%);transform:translateX(105%);border-radius:24px 0 0 24px}
+.panel.on{transform:none}
+@media(max-width:600px){.panel{top:auto;left:0;right:0;width:100%;max-height:90dvh;height:auto;transform:translateY(105%);border-radius:24px 24px 0 0}}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.ph h3{margin:0;font-size:18px}.x{width:38px;height:38px;border-radius:12px;border:0;background:var(--card2)}
+.pb{overflow-y:auto;overflow-x:hidden;padding:14px 18px;flex:1}
+.pf{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:10px}
+.ship{font-size:13px;color:var(--muted)}.ship b{color:var(--text)}
+.sbar{height:7px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:6px}
+.sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));border-radius:9px;transition:width .6s var(--ease)}
+.line{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);
+  animation:rise .4s var(--ease) backwards;transition:opacity .3s,transform .3s}
+.line.out{opacity:0;transform:translateX(40px)}
+.line .th{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:28px}
+.line .t{font-size:14px;font-weight:600}.line .pr{font-size:13px;color:var(--muted)}
+.line .step{height:34px;margin-top:6px;width:104px;animation:none}.line .step button{height:28px}
+.rm{border:0;background:none;color:var(--muted);font-size:12px;padding:4px}.rm:hover{color:var(--danger)}
+.row{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.row.tot{color:var(--text);font-size:18px;font-weight:800}
+.promo{display:flex;gap:8px}.promo input{flex:1;min-width:0}
+input.in,.promo input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);padding:0 12px;font:inherit;outline:0;transition:border-color .25s}
+input.in:focus,.promo input:focus{border-color:var(--accent)}
+.shake{animation:shake .4s}@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.ok{color:var(--ok)}.bad{color:var(--danger)}
+.cta{height:52px;border:0;border-radius:16px;background:var(--accent);font-weight:800;font-size:16px;position:relative;overflow:hidden;
+  display:grid;place-items:center;transition:width .5s cubic-bezier(.65,0,.35,1),border-radius .5s,background .3s,opacity .3s,transform .2s var(--spring);width:100%;justify-self:center}
+.cta:disabled{opacity:.4;cursor:not-allowed}.cta:active:not(:disabled){transform:scale(.97)}
+.cta .bar2{position:absolute;inset:0;background:#fff3;transform-origin:left;transform:scaleX(0)}
+.cta .l{position:relative}
+.cta svg{position:absolute;width:26px;height:26px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30}
+.cta.done{width:52px;border-radius:99px;background:var(--ok)}.cta.done .l{opacity:0}.cta.done svg{stroke-dashoffset:0;transition:stroke-dashoffset .5s .35s var(--ease)}
+.cta.load{background:#3b2f7a}
+
+/* ---------- Payment card ---------- */
+.scene{perspective:900px;margin:4px auto 16px;width:min(100%,330px);aspect-ratio:1.586}
+.cc{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .8s var(--ease)}
+.cc.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;
+  justify-content:space-between;box-shadow:0 20px 40px #0008;background:linear-gradient(135deg,#3a2c8f,#7c5cff 60%,#ff5c7a);transition:background .6s}
+.cc[data-b=visa] .face{background:linear-gradient(135deg,#0f3d91,#2a7de1)}
+.cc[data-b=mc] .face{background:linear-gradient(135deg,#8a1c1c,#f0932b)}
+.cc[data-b=humo] .face{background:linear-gradient(135deg,#0b6b4d,#2fd1a0)}
+.cc[data-b=uzcard] .face{background:linear-gradient(135deg,#0a4a7a,#26b0e8)}
+.face.back{transform:rotateY(180deg);padding:18px 0}
+.chip{width:42px;height:30px;border-radius:7px;background:linear-gradient(135deg,#ffe29a,#c9972b)}
+.brand{font-weight:900;font-style:italic;font-size:18px;text-align:right;min-height:24px}
+.num{font-size:clamp(17px,5vw,22px);letter-spacing:.12em;font-variant-numeric:tabular-nums;font-family:ui-monospace,Menlo,monospace}
+.mini{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;opacity:.9;gap:10px}.mini b{display:block;font-size:14px;letter-spacing:.05em;text-transform:none;margin-top:2px}
+.strip{height:40px;background:#000a;margin-top:6px}
+.sig{margin:18px 18px 0;background:#fff;color:#111;border-radius:6px;padding:8px 12px;text-align:right;font-family:ui-monospace,monospace;font-weight:700;letter-spacing:.1em;min-height:36px}
+.fld{display:grid;gap:6px;margin-bottom:12px}.fld label{font-size:12px;color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.fld{min-width:0}input.in{width:100%;min-width:0}
+.hint{font-size:12px;min-height:16px}
+input.in.err{border-color:var(--danger)}input.in.good{border-color:var(--ok)}
+.saved{display:grid;gap:8px;margin-bottom:12px}
+.sc{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card2);width:100%;text-align:left;transition:border-color .25s,background .25s}
+.sc[aria-checked=true]{border-color:var(--accent);background:#7c5cff1a}
+.sc .dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;flex:none;transition:border-color .25s}
+.sc[aria-checked=true] .dot{border-color:var(--accent)}.sc[aria-checked=true] .dot::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pop .3s var(--spring)}
+.sc small{color:var(--muted);display:block}
+.addc{border-style:dashed;justify-content:center;color:var(--muted)}
+/* Toast */
+.toasts{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;display:grid;gap:8px;width:min(92vw,380px)}
+.toast{background:#262636;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 14px 30px #000a;
+  animation:ti .45s var(--spring)}.toast.out{opacity:0;transform:translateY(10px);transition:.3s}
+.toast span{flex:1}.toast button{border:0;background:none;color:var(--accent);font-weight:700}
+@keyframes ti{from{opacity:0;transform:translateY(24px) scale(.9)}}
+.success{text-align:center;padding:30px 10px}.success .big{font-size:64px;animation:pop .6s var(--spring)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap bar">
+  <div class="logo">Bozor<b>.</b></div>
+  <div class="se" id="se">
+    <button aria-label="Qidirish"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+    <input id="q" placeholder="Mahsulot qidirish…" aria-label="Qidiruv">
+  </div>
+  <button class="ib" id="cartBtn" aria-label="Savat">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
+    <span class="badge" id="badge">0</span>
+  </button>
+</div></header>
+
+<div class="wrap">
+  <div class="tools">
+    <div class="tabs" id="tabs" role="tablist"><span class="pill"></span></div>
+    <div class="sortw">
+      <button class="sortb" id="sortB" aria-haspopup="menu">⇅ <span id="sortL">Mashhur</span></button>
+      <div class="menu" id="sortM" role="menu"></div>
+    </div>
+  </div>
+  <div class="filters">
+    <button class="f" data-f="deal" aria-pressed="false">🔥 Chegirmada</button>
+    <button class="f" data-f="rate" aria-pressed="false">⭐ 4.5+</button>
+    <button class="f" data-f="cheap" aria-pressed="false">💸 500 000 gacha</button>
+    <button class="f" data-f="wish" aria-pressed="false">♥ Sevimlilar</button>
+    <span class="count" id="count"></span>
+  </div>
+  <main class="grid" id="grid"></main>
+</div>
+
+<!-- Savat -->
+<div class="ov" id="ov"></div>
+<aside class="panel" id="cart" role="dialog" aria-label="Savat" aria-modal="true">
+  <div class="ph"><h3>Savat</h3><button class="x" data-close aria-label="Yopish">✕</button></div>
+  <div class="pb" id="cartBody"></div>
+  <div class="pf" id="cartFoot"></div>
+</aside>
+
+<!-- To'lov -->
+<aside class="panel" id="pay" role="dialog" aria-label="To'lov" aria-modal="true">
+  <div class="ph"><h3 id="payT">To'lov</h3><button class="x" data-close aria-label="Yopish">✕</button></div>
+  <div class="pb" id="payBody"></div>
+  <div class="pf" id="payFoot"></div>
+</aside>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+/* ============================ YORDAMCHILAR ============================ */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const som = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+const haptic = ms => navigator.vibrate && navigator.vibrate(ms);
+const FREE_SHIP = 1000000, SHIP_FEE = 25000;
+
+/* ============================ MA'LUMOT (mock) ============================
+   O'z API'ngizga ulash: PRODUCTS ni fetch('/api/products') natijasi bilan almashtiring. */
+const CATS = ['Hammasi', 'Elektronika', 'Kiyim', 'Uy-ro‘zg‘or', 'Sport'];
+const PRODUCTS = [
+  { id: 1, cat: 'Elektronika', e: '🎧', t: 'Simsiz quloqchin Pro', p: 450000, old: 690000, r: 4.8, n: 1240, stock: 12, c: '#3a2c8f,#7c5cff' },
+  { id: 2, cat: 'Elektronika', e: '⌚', t: 'Smart soat Series 7', p: 1290000, old: 1590000, r: 4.6, n: 860, stock: 4, c: '#0f3d91,#2a7de1' },
+  { id: 3, cat: 'Elektronika', e: '📱', t: 'Smartfon X12 128GB', p: 3490000, old: 0, r: 4.7, n: 2100, stock: 30, c: '#16503c,#3ddc97' },
+  { id: 4, cat: 'Kiyim', e: '👟', t: 'Yengil krossovka Air', p: 380000, old: 520000, r: 4.4, n: 540, stock: 25, c: '#8a1c1c,#f0932b' },
+  { id: 5, cat: 'Kiyim', e: '🧥', t: 'Qishki kurtka Alpine', p: 890000, old: 0, r: 4.5, n: 320, stock: 3, c: '#2b2260,#5a4fcf' },
+  { id: 6, cat: 'Uy-ro‘zg‘or', e: '☕', t: 'Avtomat kofe mashina', p: 1650000, old: 1950000, r: 4.9, n: 410, stock: 8, c: '#5a2236,#ff5c7a' },
+  { id: 7, cat: 'Uy-ro‘zg‘or', e: '💡', t: 'Aqlli LED lampa (4 dona)', p: 160000, old: 0, r: 4.3, n: 980, stock: 60, c: '#6b5400,#ffc857' },
+  { id: 8, cat: 'Sport', e: '🏋️', t: 'Gantel to‘plami 20 kg', p: 420000, old: 480000, r: 4.6, n: 275, stock: 15, c: '#0a4a7a,#26b0e8' },
+  { id: 9, cat: 'Sport', e: '🚴', t: 'Velosiped Trail 27.5"', p: 4200000, old: 4900000, r: 4.7, n: 120, stock: 2, c: '#0b6b4d,#2fd1a0' },
+  { id: 10, cat: 'Elektronika', e: '📷', t: 'Action kamera 4K', p: 980000, old: 0, r: 4.2, n: 305, stock: 9, c: '#3a3a4a,#7a7a96' },
+];
+const byId = id => PRODUCTS.find(p => p.id === id);
+
+/* ============================ HOLAT ============================ */
+const state = { cat: 'Hammasi', sort: 'pop', q: '', deal: false, rate: false, cheap: false, wish: false,
+  cart: new Map(), wishes: new Set(), promo: null, loading: true };
+try { const s = JSON.parse(localStorage.getItem('bozor.v1') || '{}'); (s.cart || []).forEach(([k, v]) => byId(k) && state.cart.set(k, v)); (s.wishes || []).forEach(x => state.wishes.add(x)); } catch (e) {}
+const persist = () => { try { localStorage.setItem('bozor.v1', JSON.stringify({ cart: [...state.cart], wishes: [...state.wishes] })); } catch (e) {} };
+
+/* ============================ TOAST ============================ */
+function toast(msg, action, fn) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+  t.innerHTML = `<span>${msg}</span>` + (action ? `<button>${action}</button>` : '');
+  if (action) $('button', t).onclick = () => { fn(); kill(); };
+  $('#toasts').append(t);
+  const kill = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+  setTimeout(kill, 4000);
+}
+
+/* ============================ QIDIRUV (expand) ============================ */
+const se = $('#se'), q = $('#q');
+$('button', se).onclick = () => { if (se.classList.toggle('open')) q.focus(); else { q.value = ''; state.q = ''; renderGrid(); } };
+q.addEventListener('input', () => { clearTimeout(q.t); q.t = setTimeout(() => { state.q = q.value.trim().toLowerCase(); renderGrid(); }, 150); });
+q.addEventListener('keydown', e => e.key === 'Escape' && $('button', se).click());
+
+/* ============================ KATEGORIYA TABLARI (pill glide) ============================ */
+const tabs = $('#tabs'), pill = $('.pill', tabs);
+CATS.forEach((c, i) => { const b = document.createElement('button'); b.role = 'tab'; b.textContent = c; b.setAttribute('aria-selected', i === 0); tabs.append(b);
+  b.onclick = () => { state.cat = c; $$('button', tabs).forEach(x => x.setAttribute('aria-selected', x === b)); movePill(b); b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); renderGrid(); }; });
+const movePill = b => { pill.style.width = b.offsetWidth + 'px'; pill.style.transform = `translateX(${b.offsetLeft}px)`; };
+requestAnimationFrame(() => movePill($('button', tabs))); addEventListener('resize', () => movePill($('[aria-selected=true]', tabs)));
+
+/* ============================ SARALASH (origin-aware menu) ============================ */
+const SORTS = { pop: 'Mashhur', cheap: 'Arzonroq', exp: 'Qimmatroq', rate: 'Reyting', disc: 'Chegirma' };
+const sm = $('#sortM');
+Object.entries(SORTS).forEach(([k, v]) => { const b = document.createElement('button'); b.role = 'menuitemradio'; b.dataset.k = k; b.innerHTML = `${v}<span>${k === state.sort ? '✓' : ''}</span>`; b.setAttribute('aria-checked', k === state.sort); sm.append(b); });
+$('#sortB').onclick = e => { e.stopPropagation(); sm.classList.toggle('open'); };
+sm.onclick = e => { const b = e.target.closest('button'); if (!b) return; state.sort = b.dataset.k; $('#sortL').textContent = SORTS[state.sort];
+  $$('button', sm).forEach(x => { x.setAttribute('aria-checked', x === b); $('span', x).textContent = x === b ? '✓' : ''; }); sm.classList.remove('open'); renderGrid(); };
+document.addEventListener('click', () => sm.classList.remove('open'));
+
+/* Filtr chiplari */
+$$('.f').forEach(f => f.onclick = () => { const k = f.dataset.f; state[k] = !state[k]; f.setAttribute('aria-pressed', state[k]); renderGrid(); });
+
+/* ============================ KARTALAR ============================ */
+const HEART = (id) => `<svg viewBox="0 0 24 24"><defs><clipPath id="hc${id}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></clipPath></defs>
+  <g clip-path="url(#hc${id})"><g class="lq"><path class="w" fill="#ff5c7a" d="M0 5 Q6 1 12 5 T24 5 T36 5 T48 5 T60 5 T72 5 V34 H0Z"/></g></g>
+  <path class="o" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+const actHTML = p => { const n = state.cart.get(p.id) || 0;
+  return n ? `<div class="step"><button data-dec aria-label="Kamaytirish">−</button><output>${n}</output><button data-inc aria-label="Ko'paytirish">+</button></div>`
+           : `<button class="add" data-add>Savatga</button>`; };
+function cardHTML(p, i) {
+  const disc = p.old ? Math.round((1 - p.p / p.old) * 100) : 0, [c1, c2] = p.c.split(',');
+  return `<article class="p" data-id="${p.id}" style="animation-delay:${i * 40}ms">
+    <div class="img" style="background:linear-gradient(135deg,${c1},${c2})"><span>${p.e}</span>
+      ${disc ? `<i class="disc">−${disc}%</i>` : ''}${p.stock <= 5 ? `<i class="low">Oxirgi ${p.stock} ta</i>` : ''}
+      <button class="heart ${state.wishes.has(p.id) ? 'on' : ''}" data-heart aria-label="Sevimli" aria-pressed="${state.wishes.has(p.id)}">${HEART(p.id)}</button></div>
+    <div class="body"><div class="title">${p.t}</div><div class="rate"><b>★ ${p.r}</b> · ${p.n} sharh</div>
+      <div class="price"><b>${som(p.p)}</b>${p.old ? `<s>${som(p.old)}</s>` : ''}</div><div class="act">${actHTML(p)}</div></div></article>`;
+}
+const skelHTML = () => `<article class="p"><div class="img sk"></div><div class="body"><div class="skl sk" style="width:90%"></div><div class="skl sk" style="width:50%"></div><div class="skl sk" style="width:70%"></div><div class="act sk" style="border-radius:12px"></div></div></article>`;
+
+function list() {
+  let a = PRODUCTS.filter(p => (state.cat === 'Hammasi' || p.cat === state.cat) && (!state.q || p.t.toLowerCase().includes(state.q))
+    && (!state.deal || p.old) && (!state.rate || p.r >= 4.5) && (!state.cheap || p.p <= 500000) && (!state.wish || state.wishes.has(p.id)));
+  const s = { pop: (x, y) => y.n - x.n, cheap: (x, y) => x.p - y.p, exp: (x, y) => y.p - x.p, rate: (x, y) => y.r - x.r,
+    disc: (x, y) => (y.old ? 1 - y.p / y.old : 0) - (x.old ? 1 - x.p / x.old : 0) }[state.sort];
+  return a.sort(s);
+}
+function renderGrid() {
+  const g = $('#grid');
+  if (state.loading) { g.innerHTML = Array(8).fill(skelHTML()).join(''); return; }
+  const a = list(); $('#count').textContent = a.length + ' ta mahsulot';
+  g.innerHTML = a.length ? a.map(cardHTML).join('') : `<div class="empty"><big>🔍</big>Hech narsa topilmadi.<br>Filtrlarni o'zgartirib ko'ring.</div>`;
+}
+setTimeout(() => { state.loading = false; renderGrid(); }, 900); renderGrid();   // skeleton → kontent
+
+/* Grid ichidagi hodisalar (delegation) */
+$('#grid').addEventListener('click', e => {
+  const card = e.target.closest('.p'); if (!card || !card.dataset.id) return; const id = +card.dataset.id, p = byId(id);
+  if (e.target.closest('[data-heart]')) { const h = e.target.closest('[data-heart]'); const on = !state.wishes.has(id);
+    on ? state.wishes.add(id) : state.wishes.delete(id); h.classList.toggle('on', on); h.setAttribute('aria-pressed', on);
+    h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); haptic(on ? 20 : 8); persist(); if (state.wish) setTimeout(renderGrid, 700); }
+  else if (e.target.closest('[data-add]')) { setQty(id, 1); fly(e.target.closest('[data-add]'), p); haptic(15); }
+  else if (e.target.closest('[data-inc]')) setQty(id, (state.cart.get(id) || 0) + 1);
+  else if (e.target.closest('[data-dec]')) setQty(id, (state.cart.get(id) || 0) - 1);
+});
+
+/* ============================ SAVAT MANTIQI ============================ */
+function setQty(id, n, silent) {
+  const p = byId(id); n = clamp(n, 0, p.stock);
+  if (n === state.cart.get(id) && n === p.stock && !silent) toast(`Omborda faqat ${p.stock} ta bor`);
+  n ? state.cart.set(id, n) : state.cart.delete(id);
+  const slot = $(`.p[data-id="${id}"] .act`); if (slot) slot.innerHTML = actHTML(p);   // faqat shu kartaning tugmasi yangilanadi
+  updateBadge(); persist(); if ($('#cart').classList.contains('on')) renderCart();
+}
+function updateBadge() {
+  const n = [...state.cart.values()].reduce((a, b) => a + b, 0), b = $('#badge');
+  b.textContent = n; b.classList.toggle('on', n > 0); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+}
+/* Savatga uchib borish animatsiyasi: Web Animations API, yoy bo'ylab */
+function fly(btn, p) {
+  const a = btn.getBoundingClientRect(), b = $('#cartBtn').getBoundingClientRect();
+  const dot = document.createElement('div'); dot.className = 'fly'; dot.textContent = p.e; dot.style.fontSize = '18px';
+  dot.style.left = a.left + a.width / 2 - 17 + 'px'; dot.style.top = a.top + a.height / 2 - 17 + 'px'; document.body.append(dot);
+  const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+  dot.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: `translate(${dx * .5}px,${dy - 120}px) scale(1.15)`, offset: .45 },
+    { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: .4 }], { duration: 750, easing: 'cubic-bezier(.5,0,.75,.4)' }).onfinish = () => dot.remove();
+}
+
+/* ============================ PANELLAR ============================ */
+let openPanel = null;
+function show(id) { openPanel = $('#' + id); $('#ov').classList.add('on'); openPanel.classList.add('on'); document.body.style.overflow = 'hidden'; }
+function hide() { if (!openPanel) return; openPanel.classList.remove('on'); $('#ov').classList.remove('on'); document.body.style.overflow = ''; openPanel = null; }
+$('#ov').onclick = hide; $$('[data-close]').forEach(b => b.onclick = hide);
+addEventListener('keydown', e => e.key === 'Escape' && hide());
+$('#cartBtn').onclick = () => { renderCart(); show('cart'); };
+
+/* Animatsiyali raqam (number roll) */
+function roll(el, to) { const from = +el.dataset.v || 0; el.dataset.v = to; const t0 = performance.now();
+  (function f(t) { const k = clamp((t - t0) / 450, 0, 1), e = 1 - Math.pow(1 - k, 3); el.textContent = som(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0); }
+
+const totals = () => { let sub = 0; state.cart.forEach((n, id) => sub += byId(id).p * n);
+  const disc = state.promo ? sub * state.promo.pct / 100 : 0, after = sub - disc, ship = !sub || after >= FREE_SHIP ? 0 : SHIP_FEE; return { sub, disc, ship, total: after + ship, after }; };
+
+function renderCart() {
+  const body = $('#cartBody'), foot = $('#cartFoot');
+  if (!state.cart.size) { body.innerHTML = `<div class="success"><div class="big">🛒</div><h3>Savat bo'sh</h3><p class="rate">Yoqqan mahsulotni "Savatga" tugmasi bilan qo'shing.</p></div>`; foot.innerHTML = ''; return; }
+  const t = totals();
+  body.innerHTML = `<div class="ship">${t.after >= FREE_SHIP ? '🎉 <b>Yetkazib berish bepul!</b>' : `Bepul yetkazish uchun yana <b>${som(FREE_SHIP - t.after)}</b>`}<div class="sbar"><i style="width:${clamp(t.after / FREE_SHIP * 100, 0, 100)}%"></i></div></div>` +
+    [...state.cart].map(([id, n]) => { const p = byId(id), [c1, c2] = p.c.split(',');
+      return `<div class="line" data-id="${id}"><div class="th" style="background:linear-gradient(135deg,${c1},${c2})">${p.e}</div>
+        <div><div class="t">${p.t}</div><div class="pr">${som(p.p)}</div>
+          <div class="step"><button data-dec aria-label="Kamaytirish">−</button><output>${n}</output><button data-inc aria-label="Ko'paytirish">+</button></div></div>
+        <button class="rm" data-rm>O'chirish</button></div>`; }).join('');
+  foot.innerHTML = `<div class="promo"><input id="promoI" placeholder="Promo kod (YANGI10)" value="${state.promo ? state.promo.code : ''}" aria-label="Promo kod"><button class="btn x" id="promoB" style="width:auto;padding:0 14px;background:var(--card2)">Qo'llash</button></div>
+    <div class="hint ${state.promo ? 'ok' : ''}" id="promoH">${state.promo ? `✓ ${state.promo.code}: −${state.promo.pct}%` : ''}</div>
+    <div class="row"><span>Mahsulotlar</span><span>${som(t.sub)}</span></div>
+    ${t.disc ? `<div class="row ok"><span>Chegirma</span><span>−${som(t.disc)}</span></div>` : ''}
+    <div class="row"><span>Yetkazish</span><span>${t.ship ? som(t.ship) : 'Bepul'}</span></div>
+    <div class="row tot"><span>Jami</span><span id="tot" data-v="0"></span></div>
+    <button class="cta" id="toPay"><span class="l">Rasmiylashtirish</span></button>`;
+  roll($('#tot'), t.total); $('#toPay').onclick = openPay;
+  $('#promoB').onclick = () => { const v = $('#promoI').value.trim().toUpperCase(), h = $('#promoH');
+    if (v === 'YANGI10') { state.promo = { code: v, pct: 10 }; renderCart(); haptic(20); }
+    else { h.textContent = v ? '✕ Bunday promo kod yo\'q' : ''; h.className = 'hint bad'; const i = $('#promoI'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); haptic([10, 40, 10]); } };
+}
+$('#cartBody').addEventListener('click', e => {
+  const line = e.target.closest('.line'); if (!line) return; const id = +line.dataset.id, n = state.cart.get(id);
+  if (e.target.closest('[data-inc]')) setQty(id, n + 1);
+  else if (e.target.closest('[data-dec]')) n === 1 ? remove(id, line) : setQty(id, n - 1);
+  else if (e.target.closest('[data-rm]')) remove(id, line);
+});
+function remove(id, line) {     // o'chirish + "Bekor qilish" (Undo)
+  const n = state.cart.get(id); line.classList.add('out');
+  setTimeout(() => { setQty(id, 0); toast(`${byId(id).t} o'chirildi`, 'Bekor qilish', () => setQty(id, n)); }, 280);
+}
+
+/* ============================ TO'LOV: KARTA QO'SHISH ============================ */
+const BRANDS = [['humo', /^9860/, 'HUMO'], ['uzcard', /^8600/, 'UZCARD'], ['visa', /^4/, 'VISA'], ['mc', /^(5[1-5]|2[2-7])/, 'MASTERCARD']];
+const brandOf = n => BRANDS.find(b => b[1].test(n)) || [null, null, ''];
+const luhn = s => { let sum = 0, alt = false; for (let i = s.length - 1; i >= 0; i--) { let d = +s[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } sum += d; alt = !alt; } return s.length >= 16 && sum % 10 === 0; };
+const cards = [{ id: 'c1', last: '4242', brand: 'VISA', exp: '08/28' }];   // saqlangan kartalar (mock)
+let selCard = 'c1', adding = false;
+
+function openPay() { hide(); setTimeout(() => { adding = false; renderPay(); show('pay'); }, 320); }
+function renderPay() {
+  const t = totals();
+  if (!adding) {
+    $('#payT').textContent = 'To‘lov usuli';
+    $('#payBody').innerHTML = `<div class="saved" role="radiogroup">` + cards.map(c => `<button class="sc" role="radio" aria-checked="${selCard === c.id}" data-c="${c.id}"><span class="dot"></span>
+        <span>💳 ${c.brand} •••• ${c.last}<small>Amal qilish muddati ${c.exp}</small></span></button>`).join('') +
+      `<button class="sc" role="radio" aria-checked="${selCard === 'cash'}" data-c="cash"><span class="dot"></span><span>💵 Naqd pul<small>Yetkazib berishda to'lanadi</small></span></button>
+       <button class="sc addc" id="addC">＋ Yangi karta qo'shish</button></div>
+       <div class="row tot"><span>To'lash</span><span>${som(t.total)}</span></div>`;
+    $('#payFoot').innerHTML = `<button class="cta" id="payNow"><span class="bar2"></span><span class="l">${som(t.total)} to'lash</span><svg viewBox="0 0 26 26"><path d="M5 13.5l5.5 5.5L21 8"/></svg></button>`;
+    $('#payBody').onclick = e => { const c = e.target.closest('[data-c]'); if (c) { selCard = c.dataset.c; $$('.sc[data-c]').forEach(x => x.setAttribute('aria-checked', x === c)); } if (e.target.closest('#addC')) { adding = true; renderPay(); } };
+    $('#payNow').onclick = () => pay($('#payNow'));
+  } else {
+    $('#payT').textContent = 'Yangi karta';
+    $('#payBody').innerHTML = `<div class="scene"><div class="cc" id="cc">
+        <div class="face"><div style="display:flex;justify-content:space-between"><div class="chip"></div><div class="brand" id="cBr"></div></div>
+          <div class="num" id="cNum">•••• •••• •••• ••••</div>
+          <div class="mini"><div>Karta egasi<b id="cName">ISM FAMILIYA</b></div><div>Muddati<b id="cExp">MM/YY</b></div></div></div>
+        <div class="face back"><div class="strip"></div><div class="sig" id="cCvv">•••</div></div></div></div>
+      <div class="fld"><label for="fNum">Karta raqami</label><input class="in" id="fNum" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="19"><div class="hint" id="hNum"></div></div>
+      <div class="fld"><label for="fName">Karta egasi</label><input class="in" id="fName" autocomplete="cc-name" placeholder="ISM FAMILIYA" style="text-transform:uppercase"></div>
+      <div class="two"><div class="fld"><label for="fExp">Amal qilish muddati</label><input class="in" id="fExp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"><div class="hint" id="hExp"></div></div>
+        <div class="fld"><label for="fCvv">CVV</label><input class="in" id="fCvv" inputmode="numeric" type="password" autocomplete="cc-csc" placeholder="•••" maxlength="3"></div></div>
+      <p class="rate">🔒 Demo: haqiqiy karta kiritmang. Sinash uchun <b>4242 4242 4242 4242</b> (Visa), <b>9860 1234 5678 9017</b> (Humo) hamda istalgan kelajak muddat.</p>`;
+    $('#payFoot').innerHTML = `<button class="cta" id="saveC" disabled><span class="l">Kartani saqlash</span></button><button class="btn x" id="backC" style="width:100%;background:none;border:1px solid var(--line)">Orqaga</button>`;
+    wireCardForm();
+  }
+}
+function wireCardForm() {
+  const fN = $('#fNum'), fNm = $('#fName'), fE = $('#fExp'), fC = $('#fCvv'), cc = $('#cc'), save = $('#saveC');
+  const v = { n: false, nm: false, e: false, c: false };
+  const check = () => { save.disabled = !(v.n && v.nm && v.e && v.c); };
+  const mark = (el, ok, touched) => { el.classList.toggle('good', ok); el.classList.toggle('err', !ok && touched); };
+  fN.oninput = () => {
+    const d = fN.value.replace(/\D/g, '').slice(0, 16); fN.value = d.replace(/(.{4})/g, '$1 ').trim();
+    const br = brandOf(d); cc.dataset.b = br[0] || ''; $('#cBr').textContent = br[2];
+    $('#cNum').textContent = (d + '•'.repeat(16 - d.length)).replace(/(.{4})/g, '$1 ').trim();
+    v.n = luhn(d); mark(fN, v.n, d.length === 16); $('#hNum').textContent = d.length === 16 ? (v.n ? '✓ Karta raqami to‘g‘ri' : '✕ Raqam noto‘g‘ri (Luhn)') : ''; $('#hNum').className = 'hint ' + (v.n ? 'ok' : 'bad'); check();
+  };
+  fNm.oninput = () => { $('#cName').textContent = fNm.value.toUpperCase() || 'ISM FAMILIYA'; v.nm = fNm.value.trim().length >= 3; mark(fNm, v.nm, false); check(); };
+  fE.oninput = () => {
+    let d = fE.value.replace(/\D/g, '').slice(0, 4); if (d.length >= 3) d = d.slice(0, 2) + '/' + d.slice(2); fE.value = d; $('#cExp').textContent = d || 'MM/YY';
+    const [m, y] = d.split('/').map(Number), now = new Date(), full = d.length === 5;
+    v.e = full && m >= 1 && m <= 12 && (2000 + y > now.getFullYear() || (2000 + y === now.getFullYear() && m >= now.getMonth() + 1));
+    mark(fE, v.e, full); $('#hExp').textContent = full && !v.e ? '✕ Muddat noto‘g‘ri' : ''; $('#hExp').className = 'hint bad'; check();
+  };
+  fC.oninput = () => { fC.value = fC.value.replace(/\D/g, ''); $('#cCvv').textContent = fC.value || '•••'; v.c = fC.value.length === 3; mark(fC, v.c, false); check(); };
+  fC.onfocus = () => cc.classList.add('flip'); fC.onblur = () => cc.classList.remove('flip');       // CVV da karta aylanadi
+  $('#backC').onclick = () => { adding = false; renderPay(); };
+  save.onclick = () => {
+    const d = fN.value.replace(/\D/g, ''); cards.push({ id: 'c' + Date.now(), last: d.slice(-4), brand: brandOf(d)[2] || 'KARTA', exp: fE.value });
+    selCard = cards[cards.length - 1].id; adding = false; renderPay(); toast('Karta saqlandi ✓'); haptic(25);
+  };
+}
+/* To'lov tugmasi: ProgressButton — tugma → progress → ✓ → muvaffaqiyat ekrani.
+   HAQIQIY loyihada shu yerga to'lov provayderi (Payme/Click/Stripe) chaqiruvi keladi. */
+function pay(btn) {
+  if (btn.classList.contains('load')) return; btn.classList.add('load'); const bar = $('.bar2', btn), l = $('.l', btn); let p = 0;
+  const id = setInterval(() => { p = Math.min(100, p + Math.random() * 12 + 4); bar.style.transform = `scaleX(${p / 100})`; l.textContent = 'To‘lanmoqda… ' + Math.round(p) + '%';
+    if (p >= 100) { clearInterval(id); btn.classList.remove('load'); btn.classList.add('done'); haptic(40); setTimeout(success, 900); } }, 110);
+}
+function success() {
+  const num = 'BZ-' + Math.floor(100000 + Math.random() * 900000);
+  $('#payT').textContent = 'Buyurtma qabul qilindi';
+  $('#payBody').innerHTML = `<div class="success"><div class="big">🎉</div><h3>Rahmat!</h3><p class="rate">Buyurtma raqami: <b>${num}</b><br>Taxminiy yetkazish: 2–3 kun</p></div>`;
+  $('#payFoot').innerHTML = `<button class="cta" id="again"><span class="l">Xaridni davom ettirish</span></button>`;
+  state.cart.clear(); state.promo = null; persist(); updateBadge(); renderGrid(); $('#again').onclick = hide;
+}
+updateBadge(); $('#badge').classList.toggle('on', state.cart.size > 0);
+</script>
+</body>
+</html>

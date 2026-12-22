@@ -17,6 +17,7 @@ GitHub Pages: `main` ga push qiling → `.github/workflows/pages.yml` o'zi joyla
 | Yo'l | Mazmun |
 |---|---|
 | `index.html` | Barcha demolar, har biri izohlangan |
+| `product.html` | Mahsulot sahifasi: galereya, variantlar, sharhlar, buyurtma kuzatuvi, sticky savat paneli |
 | `marketplace.html` | Marketplace demo: katalog, savat, promo, karta qo'shish, to'lov |
 | `docs/PORTING.md` | JS / React / Vue / Svelte / Tailwind ga o'tkazish qo'llanmasi |
 | `react/` | Tayyor React komponentlar (HoldToConfirm, MagneticButton, ToggleSquash, useVelocityTilt) |

@@ -18,6 +18,7 @@ GitHub Pages: `main` ga push qiling → `.github/workflows/pages.yml` o'zi joyla
 |---|---|
 | `index.html` | Barcha demolar, har biri izohlangan |
 | `animated-icons.html` | Animatsiyali ikonkalar (hamburger, yurak, bell…), to'liq ekranli menyu, FAB va animatsiyali tugmalar |
+| `marketplace-components.html` | **24 ta UI komponent** (kartochka, switch, tablar, qidiruv, toast, to'lov usuli, OTP, akkordeon…) + kod |
 | `marketplace-buttons.html` | **28 ta marketplace tugmasi** (sotib olish, sotish, mahsulot qo'shish, savat, taklif, auksion…) + nusxalanadigan kod |
 | `bozor-app.html` | **To'liq marketplace ilovasi**: katalog, savat, checkout, buyurtmalar, chat, sotuvchi paneli, profil |
 | `product.html` | Mahsulot sahifasi: galereya, variantlar, sharhlar, buyurtma kuzatuvi, sticky savat paneli |

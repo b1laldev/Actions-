@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marketplace komponentlari — tayyor kit</title>
+<meta name="claude:search" content="Kit of 24 animated marketplace UI components with copyable HTML, CSS and JS: product card with quick add, discount badge, stock bar, flash sale countdown, price drop, squash switch, sliding tabs, expanding search, origin-aware sort menu, color and size pickers, category chips, undo toast, order stepper, notification bell, skeleton loader, cart badge, empty cart, payment method picker, card number with brand detection, delivery slots, floating label input, OTP input, accordion, swipe to delete. Dodger blue and white light UI gallery.">
+<!--
+  MARKETPLACE KOMPONENTLARI KITI
+  ==========================
+  Har bir tugma: [demo] + [Kod] bo'limi (HTML + CSS + JS) + "Nusxalash" tugmasi.
+  Hammasi kutubxonasiz. Avval pastdagi "Umumiy CSS" ni oling (1 marta), keyin kerakli tugma kodini.
+  Prefiks: mk-  (sizning CSS bilan to'qnashmasligi uchun)
+-->
+<style>
+/* ===== Sahifa (galereya) dizayni: Dodger Blue + oq ===== */
+body{--bg:#f3f8ff;--card:#fff;--line:#dbe8f8;--text:#0b1f3a;--muted:#5d7391;--blue:#1e90ff;--blue-d:#0a6be0;--blue-soft:#e8f3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light;scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(900px 420px at 80% -80px,#cfe6ff 0,transparent 70%),radial-gradient(700px 360px at -10% 0,#e1f0ff 0,transparent 70%),var(--bg);min-height:100vh}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px 90px}
+.hero{padding:44px 0 22px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);color:var(--blue-d);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:99px;box-shadow:0 2px 8px #1e90ff1a}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px #1e90ff2a}
+h1{font-size:clamp(30px,6.4vw,52px);line-height:1.05;margin:14px 0 10px;letter-spacing:-.035em;font-weight:800}
+h1 span{background:linear-gradient(100deg,var(--blue-d),var(--blue) 60%,#4db2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);margin:0;max-width:620px;font-size:16px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.stats b{display:block;font-size:22px;color:var(--text)}
+.stats div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 16px;color:var(--muted);font-size:12px;box-shadow:0 4px 14px #1e90ff10}
+.jump{position:sticky;top:0;z-index:50;margin:0 -16px;padding:10px 16px;background:#f3f8ffd9;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:13px;padding:7px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+.jump a:hover{color:var(--blue-d);border-color:#b7d8ff;transform:translateY(-1px)}
+.jump a.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 16px #1e90ff44}
+.grp{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;letter-spacing:-.02em;margin:40px 0 14px}
+.grp em{font-style:normal;font-size:12px;font-weight:700;color:var(--blue-d);background:var(--blue-soft);border-radius:99px;padding:3px 10px}
+.grp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;
+  box-shadow:0 1px 2px #0b1f3a0a,0 8px 24px #1e90ff12;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,border-color .3s;animation:cin .6s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0)*30ms)}
+.card:hover{transform:translateY(-3px);border-color:#b7d8ff;box-shadow:0 2px 4px #0b1f3a0a,0 18px 40px #1e90ff26}
+@keyframes cin{from{opacity:0;transform:translateY(16px)}}
+.card h3{margin:0;font-size:16px;letter-spacing:-.01em}.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+.stage{background:radial-gradient(circle at 1px 1px,#bfd9f7 1px,transparent 0) 0 0/16px 16px,linear-gradient(180deg,#f4f9ff,#eaf4ff);border:1px solid #e0eefc;border-radius:18px;min-height:140px;padding:22px 12px;display:grid;place-items:center;position:relative;overflow:hidden}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Kod ▾";color:var(--blue-d);background:var(--blue-soft);padding:4px 11px;border-radius:99px;font-size:12px;letter-spacing:0;transition:background .2s}
+summary:hover::after{background:#d4e9ff}details[open] summary::after{content:"Yopish ▴"}
+pre{margin:10px 0 0;background:#0b1b33;border-radius:14px;padding:14px;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;color:#cfe3ff;overflow:auto;max-height:300px;white-space:pre;tab-size:2}
+pre::-webkit-scrollbar{height:8px;width:8px}pre::-webkit-scrollbar-thumb{background:#2c4a78;border-radius:9px}
+.copy{margin-top:10px;width:100%;border:0;background:var(--blue);color:#fff;border-radius:12px;padding:11px 14px;font:700 13px system-ui;cursor:pointer;box-shadow:0 6px 14px #1e90ff44;transition:background .25s,transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .25s}
+.copy:hover{background:#3aa0ff}.copy:active{transform:scale(.97)}.copy.ok{background:#0e9f5f;box-shadow:0 6px 14px #0e9f5f44}
+.base{background:linear-gradient(135deg,#1e90ff,#0a6be0);color:#fff;border-radius:24px;padding:20px;margin:22px 0 6px;box-shadow:0 16px 40px #1e90ff44;position:relative;overflow:hidden}
+.base::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:#ffffff1f}
+.base h3{margin:0 0 4px;font-size:18px}.base p{margin:0;font-size:13px;opacity:.9}.base details{border-top-color:#ffffff40}.base summary{color:#fff}
+.base summary::after{background:#ffffff2e;color:#fff}.base .copy{background:#fff;color:var(--blue-d);box-shadow:none}.base .copy.ok{background:#fff;color:#0e9f5f}
+.foot{margin-top:50px;text-align:center;color:var(--muted);font-size:13px}
+
+/* ====== UMUMIY CSS (kitning asosi: bir marta qo'shing) ====== */
+:root{--mk-accent:#1e90ff;--mk-accent-d:#0a6be0;--mk-ink:#0a5fc4;--mk-soft:#e8f3ff;--mk-surface:#fff;--mk-field:#f3f8ff;--mk-border:#c9dcf5;--mk-fg:#0b1f3a;--mk-muted:#5d7391;
+  --mk-ok:#0e9f5f;--mk-danger:#e5384f;--mk-warn:#c77700;--mk-ease:cubic-bezier(.22,1,.36,1);--mk-spring:cubic-bezier(.34,1.56,.64,1)}
+.mk-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border:0;border-radius:14px;
+  background:linear-gradient(180deg,#3aa0ff,var(--mk-accent));color:#fff;font:700 15px system-ui,sans-serif;cursor:pointer;
+  box-shadow:inset 0 1px 0 #ffffff55,0 6px 16px #1e90ff44;transition:transform .2s var(--mk-spring),background .3s,box-shadow .3s,opacity .3s,border-color .3s,color .3s;-webkit-user-select:none;user-select:none}
+.mk-btn:hover{box-shadow:inset 0 1px 0 #ffffff55,0 10px 24px #1e90ff55}
+.mk-btn:active{transform:scale(.96)}
+.mk-btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.mk-btn:focus-visible,.mk-heart:focus-visible,.mk-plus:focus-visible,.mk-main:focus-visible{outline:3px solid #1e90ff66;outline-offset:3px}
+.mk-ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mk-ghost{background:var(--mk-surface);border:1px solid var(--mk-border);color:var(--mk-fg);box-shadow:0 1px 2px #0b1f3a0d}
+.mk-ghost:hover{border-color:var(--mk-accent);color:var(--mk-ink);box-shadow:0 6px 16px #1e90ff22}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+<style id="demoCss"></style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero"><span class="pill"><i></i>UI kit · Dodger Blue</span>
+    <h1>Marketplace <span>komponentlari</span></h1>
+    <p class="sub">Kartochka, switch, tablar, qidiruv, toast, to'lov usuli, OTP va boshqa kerakli komponentlar. Bosing, suring, yozib ko'ring. Har birining kodini "Kod" bo'limidan nusxalang.</p>
+    <div class="stats"><div><b id="stN">0</b>komponent</div><div><b id="stG">0</b>bo'lim</div><div><b>0</b>kutubxona</div></div></header>
+  <nav class="jump" id="jump" aria-label="Bo'limlar"></nav>
+  <div class="base"><h3>1-qadam: umumiy CSS</h3><p>Barcha tugmalar shu asosga tayanadi. Bir marta qo'shing.</p>
+    <details><summary>Ko'rish</summary><pre id="basePre"></pre><button class="copy" id="baseCopy">Nusxalash</button></details></div>
+  <div id="app"></div>
+  <div class="foot">Dodger Blue <b>#1E90FF</b> + oq · Bilol POS rangiga mos</div>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const haptic=m=>navigator.vibrate&&navigator.vibrate(m);
+const I=(d,x='')=>`<svg class="mk-ic" viewBox="0 0 24 24" ${x}><path d="${d}"/></svg>`;
+const ICO={cart:'M3 4h2l2.400 11h10.200L20 7H6M9 19.500h.01M17 19.500h.01',tag:'M3 12V4h8l10 10-8 8zM7.500 8.500h.01',plus:'M12 5v14M5 12h14',check:'M5 12.500l4.500 4.500L19 7.500',bag:'M6 7h12l1 14H5zM9 7V5a3 3 0 0 1 6 0v2',
+  heart:'M12 21s-7.500-4.600-9.500-9.200C1 8.200 3.300 4.500 7 4.500c2 0 3.700 1 5 2.700 1.300-1.700 3-2.700 5-2.700 3.700 0 6 3.700 4.500 7.300C19.500 16.400 12 21 12 21z',bell:'M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9zM10 20a2 2 0 0 0 4 0',
+  chat:'M21 12a8 8 0 0 1-11.500 7.200L4 21l1.800-5.500A8 8 0 1 1 21 12z',phone:'M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',share:'M4 12v7h16v-7M12 3v12M8 7l4-4 4 4',
+  arrow:'M5 12h14M13 6l6 6-6 6',truck:'M3 6h11v10H3zM14 9h4l3 3v4h-7',upload:'M12 16V4M7 9l5-5 5 5M4 20h16',card:'M3 6h18v12H3zM3 10h18',filter:'M3 5h18l-7 8v6l-4-2v-4z',scale:'M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z',
+  repeat:'M4 11a8 8 0 0 1 14-4l2 2M20 4v5h-5M20 13a8 8 0 0 1-14 4l-2-2M4 20v-5h5',link:'M10 14a4 4 0 0 0 5.600 0l3-3a4 4 0 0 0-5.600-5.600l-1 1M14 10a4 4 0 0 0-5.600 0l-3 3a4 4 0 0 0 5.600 5.600l1-1',
+  star:'M12 3l2.800 5.700 6.200.9-4.500 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.9z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',gavel:'M14 5l5 5-3 3-5-5zM9 10L3 16l5 5 6-6M13 21h8',x:'M6 6l12 12M18 6L6 18',search:'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-3.500-3.500',chev:'M9 5l7 7-7 7',trash:'M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14',percent:'M19 5L5 19M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'};
+const ic=(n,x)=>I(ICO[n],x);
+const BASE_CSS=[...document.styleSheets].map(s=>{try{return[...s.cssRules]}catch(e){return[]}}).flat().map(r=>r.cssText).filter(t=>/^(:root|\.mk-|@media \(prefers-reduced)/.test(t)).join('\n');
+
+/* ===========================================================================
+   TUGMALAR RO'YXATI: {g:guruh, t:nom, d:tavsif, html, css, init(stage)}
+   init() ichidagi kod ham "Kod" bo'limida ko'rsatiladi (fn.toString()).
+   =========================================================================== */
+const DEMOS=[
+
+/* ---------------- KARTOCHKA ---------------- */
+{g:'Mahsulot kartochkasi',t:'Kartochka (hover: tezkor savat)',d:'Rasm kattalashadi, pastdan "Savatga" paneli chiqadi.',
+html:`<article class="mk-pc"><div class="im"><span>🎧</span><i class="dc">−35%</i><button class="q">${ic('cart')}Savatga qo'shish</button></div><div class="bd"><b>Simsiz quloqchin</b><div class="pr"><strong>450 000</strong><s>690 000</s></div></div></article>`,
+css:`.mk-pc{width:200px;background:var(--mk-surface);border:1px solid var(--mk-border);border-radius:20px;overflow:hidden;box-shadow:0 4px 14px #1e90ff14;transition:transform .35s var(--mk-ease),box-shadow .35s}
+.mk-pc:hover{transform:translateY(-4px);box-shadow:0 18px 36px #1e90ff30}
+.mk-pc .im{position:relative;height:150px;display:grid;place-items:center;font-size:64px;background:linear-gradient(135deg,#dff0ff,#bfe0ff);overflow:hidden}
+.mk-pc .im>span{transition:transform .6s var(--mk-ease)}.mk-pc:hover .im>span{transform:scale(1.18) rotate(-6deg)}
+.mk-pc .dc{position:absolute;left:10px;top:10px;font-style:normal;font-weight:800;font-size:12px;background:var(--mk-danger);color:#fff;padding:3px 9px;border-radius:99px}
+.mk-pc .q{position:absolute;left:10px;right:10px;bottom:10px;height:40px;border:0;border-radius:12px;background:var(--mk-accent);color:#fff;font:700 13px system-ui;display:flex;gap:6px;align-items:center;justify-content:center;cursor:pointer;transform:translateY(60px);opacity:0;transition:transform .45s var(--mk-spring),opacity .3s}
+.mk-pc:hover .q,.mk-pc:focus-within .q{transform:none;opacity:1}.mk-pc .q .mk-ic{width:16px;height:16px}
+.mk-pc .bd{padding:12px;display:grid;gap:4px;color:var(--mk-fg)}.mk-pc .pr{display:flex;gap:8px;align-items:baseline}.mk-pc s{font-size:12px;color:var(--mk-muted)}
+@media(hover:none){.mk-pc .q{transform:none;opacity:1}}`,
+init(el){const b=el.querySelector('.q');b.onclick=()=>{b.textContent='Qo‘shildi ✓';setTimeout(()=>b.innerHTML=`${ic('cart')}Savatga qo'shish`,1200)}}},
+
+{g:'Mahsulot kartochkasi',t:'Chegirma belgisi (pulse)',d:'Diqqat tortadigan, lekin bezovta qilmaydigan nafas olish.',
+html:`<span class="mk-off">−35%<i></i></span>`,
+css:`.mk-off{position:relative;display:inline-grid;place-items:center;min-width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ff5d73,#e5384f);color:#fff;font:800 18px system-ui}
+.mk-off i{position:absolute;inset:0;border-radius:50%;border:2px solid #e5384f;animation:mkpulse 1.8s ease-out infinite}
+@keyframes mkpulse{from{transform:scale(1);opacity:.7}to{transform:scale(1.6);opacity:0}}`,init(){}},
+
+{g:'Mahsulot kartochkasi',t:'Omborda qoldi (progress)',d:'Qoldiq kamayganda chiziq rangi o‘zgaradi.',
+html:`<div class="mk-stock"><div class="t"><b>Omborda: <span class="n">12</span> ta</b><button class="mk-btn mk-ghost" style="height:34px;padding:0 14px;font-size:13px">Sotib olindi −1</button></div><div class="bar"><i></i></div><small></small></div>`,
+css:`.mk-stock{width:min(280px,100%);display:grid;gap:10px;color:var(--mk-fg)}.mk-stock .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mk-stock .bar{height:10px;border-radius:99px;background:#dcebfb;overflow:hidden}.mk-stock .bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#4db2ff,#1e90ff);transform-origin:left;transform:scaleX(var(--p,1));transition:transform .6s var(--mk-ease),background .4s}
+.mk-stock.low .bar i{background:linear-gradient(90deg,#ffb04d,#e5384f)}.mk-stock small{color:var(--mk-muted);min-height:16px}.mk-stock.low small{color:var(--mk-danger);font-weight:700}
+.mk-stock .n{display:inline-block}.mk-stock .n.b{animation:mkb .3s var(--mk-spring)}@keyframes mkb{40%{transform:scale(1.4)}}`,
+init(el){const r=el.querySelector('.mk-stock'),n=r.querySelector('.n'),s=r.querySelector('small');let v=12;
+  r.querySelector('button').onclick=()=>{v=v>0?v-1:12;n.textContent=v;n.classList.remove('b');void n.offsetWidth;n.classList.add('b');r.style.setProperty('--p',v/12);r.classList.toggle('low',v<=4);s.textContent=v===0?'Tugadi':v<=4?`Shoshiling! Oxirgi ${v} ta`:''}}},
+
+{g:'Mahsulot kartochkasi',t:'Chaqmoq chegirma taymeri',d:'Raqamlar almashganda pastga aylanadi.',
+html:`<div class="mk-cd"><small>Chegirma tugashiga</small><div><span><b data-u="h">00</b>soat</span><em>:</em><span><b data-u="m">00</b>daq</span><em>:</em><span><b data-u="s">00</b>son</span></div></div>`,
+css:`.mk-cd{display:grid;gap:8px;justify-items:center;color:var(--mk-fg)}.mk-cd small{color:var(--mk-muted)}.mk-cd>div{display:flex;gap:6px;align-items:center}
+.mk-cd span{display:grid;justify-items:center;gap:3px;font-size:10px;color:var(--mk-muted);text-transform:uppercase}.mk-cd b{display:grid;place-items:center;min-width:54px;height:56px;border-radius:14px;background:linear-gradient(180deg,#1e90ff,#0a6be0);color:#fff;font:800 26px system-ui;font-variant-numeric:tabular-nums;box-shadow:0 6px 14px #1e90ff44;overflow:hidden}
+.mk-cd b.t{animation:mkroll .35s var(--mk-ease)}@keyframes mkroll{from{transform:translateY(-14px);opacity:.2}}.mk-cd em{font-style:normal;font-weight:800;color:var(--mk-accent);margin-bottom:14px}`,
+init(el){const r=el.querySelector('.mk-cd');let end=Date.now()+2.5*3600e3;const set=(u,v)=>{const b=r.querySelector(`[data-u=${u}]`);if(b.textContent!==v){b.textContent=v;b.classList.remove('t');void b.offsetWidth;b.classList.add('t')}};
+  const tick=()=>{if(!document.body.contains(r))return clearInterval(iv);const s=Math.max(0,Math.floor((end-Date.now())/1000));set('h',String(Math.floor(s/3600)).padStart(2,'0'));set('m',String(Math.floor(s%3600/60)).padStart(2,'0'));set('s',String(s%60).padStart(2,'0'))};tick();const iv=setInterval(tick,1000)}},
+
+{g:'Mahsulot kartochkasi',t:'Narx tushdi',d:'Eski narx chiziladi, yangisi pastdan chiqadi.',
+html:`<div class="mk-pd"><s>690 000</s><b>450 000</b><span class="tg">−240 000 so'm</span><button class="mk-btn mk-ghost" style="height:36px;padding:0 14px;font-size:13px">Qayta ko'rsatish</button></div>`,
+css:`.mk-pd{display:grid;justify-items:center;gap:6px;color:var(--mk-fg)}.mk-pd s{position:relative;color:var(--mk-muted);text-decoration:none;font-size:15px}
+.mk-pd s::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;background:var(--mk-danger);transform-origin:left;transform:scaleX(0)}
+.mk-pd b{font-size:32px;letter-spacing:-.02em;color:var(--mk-ink);opacity:0;transform:translateY(14px)}.mk-pd .tg{font-size:12px;font-weight:800;color:#fff;background:var(--mk-ok);padding:3px 10px;border-radius:99px;opacity:0;transform:scale(.6)}
+.mk-pd.go s::after{transform:scaleX(1);transition:transform .5s var(--mk-ease)}.mk-pd.go s{color:#9fb2cc}
+.mk-pd.go b{opacity:1;transform:none;transition:opacity .4s .45s,transform .6s .45s var(--mk-spring)}.mk-pd.go .tg{opacity:1;transform:none;transition:opacity .3s .8s,transform .5s .8s var(--mk-spring)}`,
+init(el){const r=el.querySelector('.mk-pd');const run=()=>{r.classList.remove('go');void r.offsetWidth;r.classList.add('go')};run();r.querySelector('button').onclick=run}},
+
+/* ---------------- BOSHQARUV ---------------- */
+{g:'Boshqaruv elementlari',t:'Switch (squash)',d:'Bosilganda dastak cho‘ziladi, keyin o‘tadi.',
+html:`<div class="mk-sws"><label><span>Bildirishnoma</span><button class="mk-sw" role="switch" aria-checked="true"><i></i></button></label><label><span>Faqat chegirmadagilar</span><button class="mk-sw" role="switch" aria-checked="false"><i></i></button></label></div>`,
+css:`.mk-sws{display:grid;gap:12px;width:min(270px,100%);color:var(--mk-fg)}.mk-sws label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600;font-size:14px}
+.mk-sw{position:relative;flex:none;width:54px;height:32px;border:0;border-radius:99px;background:#c3d6ee;cursor:pointer;transition:background .3s}.mk-sw[aria-checked=true]{background:var(--mk-accent)}
+.mk-sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #0b1f3a33;transform-origin:left;transition:transform .45s var(--mk-spring)}
+.mk-sw[aria-checked=true] i{transform:translateX(22px)}.mk-sw:active i{transform:scaleX(1.3)}.mk-sw[aria-checked=true]:active i{transform:translateX(16px) scaleX(1.3)}
+.mk-sw:focus-visible{outline:3px solid #1e90ff66;outline-offset:3px}`,
+init(el){el.querySelectorAll('.mk-sw').forEach(b=>b.onclick=()=>{b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');navigator.vibrate&&navigator.vibrate(10)})}},
+
+{g:'Boshqaruv elementlari',t:'Tablar (sirpanuvchi pill)',d:'Faol fon bir tabdan ikkinchisiga siljiydi.',
+html:`<div class="mk-tabs" style="--n:3;--i:0"><i></i><button class="on">Hammasi</button><button>Faol</button><button>Yetkazildi</button></div>`,
+css:`.mk-tabs{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr);padding:4px;border-radius:16px;background:#dcebfb;width:min(310px,100%)}
+.mk-tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:12px;background:#fff;box-shadow:0 2px 8px #0b1f3a22;transform:translateX(calc(var(--i)*100%));transition:transform .5s var(--mk-spring)}
+.mk-tabs button{position:relative;z-index:1;border:0;background:none;height:40px;font:700 13px system-ui;color:var(--mk-muted);cursor:pointer;transition:color .3s}.mk-tabs button.on{color:var(--mk-ink)}`,
+init(el){const t=el.querySelector('.mk-tabs'),bs=[...t.querySelectorAll('button')];bs.forEach((b,i)=>b.onclick=()=>{t.style.setProperty('--i',i);bs.forEach(x=>x.classList.toggle('on',x===b))})}},
+
+{g:'Boshqaruv elementlari',t:'Qidiruv (kengayadi)',d:'Ikonka bosilganda maydon chapga ochiladi.',
+html:`<form class="mk-se"><button type="button" class="ic" aria-label="Qidirish">${ic('search')}</button><input placeholder="Mahsulot qidirish…" aria-label="Qidiruv"><button type="button" class="x" aria-label="Tozalash">${ic('x')}</button></form>`,
+css:`.mk-se{display:flex;align-items:center;height:50px;width:50px;border-radius:99px;background:var(--mk-surface);border:1px solid var(--mk-border);overflow:hidden;box-shadow:0 4px 14px #1e90ff1a;transition:width .55s var(--mk-ease),border-color .3s}
+.mk-se.open{width:min(300px,100%);border-color:var(--mk-accent)}.mk-se button{flex:none;width:48px;height:48px;border:0;background:none;color:var(--mk-ink);display:grid;place-items:center;cursor:pointer}
+.mk-se input{flex:1;min-width:0;border:0;outline:0;background:none;font:600 15px system-ui;color:var(--mk-fg);opacity:0;transition:opacity .3s}.mk-se.open input{opacity:1;transition-delay:.2s}
+.mk-se .x{opacity:0;transform:scale(.5);transition:opacity .25s,transform .35s var(--mk-spring)}.mk-se.has .x{opacity:1;transform:none}`,
+init(el){const f=el.querySelector('.mk-se'),i=f.querySelector('input');f.querySelector('.ic').onclick=()=>{f.classList.toggle('open');if(f.classList.contains('open'))setTimeout(()=>i.focus(),250)};
+  i.oninput=()=>f.classList.toggle('has',i.value.length>0);f.querySelector('.x').onclick=()=>{i.value='';f.classList.remove('has');i.focus()};i.onblur=()=>{if(!i.value)f.classList.remove('open')}}},
+
+{g:'Boshqaruv elementlari',t:'Saralash menyusi (origin-aware)',d:'Menyu tugma turgan joydan o‘sib chiqadi.',
+html:`<div class="mk-dd"><button class="mk-btn mk-ghost" aria-haspopup="true" aria-expanded="false"><span class="v">Mashhur</span>${ic('chev')}</button><ul role="menu"><li role="menuitem" class="on">Mashhur</li><li role="menuitem">Arzonroq</li><li role="menuitem">Qimmatroq</li><li role="menuitem">Yangi</li></ul></div>`,
+css:`.mk-dd{position:relative;margin-bottom:150px}.mk-dd .mk-ic:last-child{transform:rotate(90deg);transition:transform .4s var(--mk-spring)}.mk-dd.open .mk-ic:last-child{transform:rotate(-90deg)}
+.mk-dd ul{position:absolute;left:0;top:calc(100% + 8px);min-width:100%;margin:0;padding:6px;list-style:none;background:var(--mk-surface);border:1px solid var(--mk-border);border-radius:16px;box-shadow:0 16px 36px #1e90ff30;z-index:5;
+  transform-origin:top left;transform:scale(.85) translateY(-8px);opacity:0;pointer-events:none;transition:transform .35s var(--mk-spring),opacity .2s}
+.mk-dd.open ul{transform:none;opacity:1;pointer-events:auto}.mk-dd li{padding:10px 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mk-fg);cursor:pointer;white-space:nowrap;transition:background .2s}
+.mk-dd li:hover{background:var(--mk-soft)}.mk-dd li.on{color:var(--mk-ink);background:var(--mk-soft)}.mk-dd li.on::after{content:" ✓"}`,
+init(el){const d=el.querySelector('.mk-dd'),b=d.querySelector('button'),v=d.querySelector('.v');b.onclick=e=>{e.stopPropagation();b.setAttribute('aria-expanded',d.classList.toggle('open'))};
+  d.querySelectorAll('li').forEach(li=>li.onclick=()=>{d.querySelectorAll('li').forEach(x=>x.classList.toggle('on',x===li));v.textContent=li.textContent.replace(' ✓','');d.classList.remove('open')});
+  document.addEventListener('click',()=>d.classList.remove('open'))}},
+
+{g:'Boshqaruv elementlari',t:'Rang tanlash',d:'Tanlangan rang halqa bilan ajraladi.',
+html:`<div class="mk-col" role="radiogroup" aria-label="Rang">${['#1e90ff','#0b1f3a','#e5384f','#12b76a','#f5b301'].map((c,i)=>`<button role="radio" aria-checked="${i===0}" style="--c:${c}" aria-label="Rang ${i+1}"></button>`).join('')}<output>Ko'k</output></div>`,
+css:`.mk-col{display:flex;gap:12px;align-items:center;color:var(--mk-fg)}.mk-col button{position:relative;width:34px;height:34px;border-radius:50%;border:0;background:var(--c);cursor:pointer;transition:transform .35s var(--mk-spring);box-shadow:inset 0 0 0 1px #0b1f3a22}
+.mk-col button::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--c);transform:scale(.6);opacity:0;transition:transform .4s var(--mk-spring),opacity .25s}
+.mk-col button[aria-checked=true]::after{transform:none;opacity:1}.mk-col button:active{transform:scale(.88)}.mk-col output{font-weight:700;font-size:13px;margin-left:6px;min-width:50px}`,
+init(el){const names=['Ko‘k','Qora','Qizil','Yashil','Sariq'],bs=[...el.querySelectorAll('button')],o=el.querySelector('output');bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-checked',x===b));o.textContent=names[i]})}},
+
+{g:'Boshqaruv elementlari',t:'O‘lcham tanlash',d:'Tugagan o‘lchamlar chizilgan, bosib bo‘lmaydi.',
+html:`<div class="mk-sz" role="radiogroup" aria-label="O'lcham">${['S','M','L','XL','XXL'].map((s,i)=>`<button role="radio" aria-checked="${s==='M'}" ${i===3?'disabled':''}>${s}</button>`).join('')}</div>`,
+css:`.mk-sz{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.mk-sz button{position:relative;min-width:50px;height:46px;border-radius:12px;border:1.5px solid var(--mk-border);background:var(--mk-surface);color:var(--mk-fg);font:700 14px system-ui;cursor:pointer;overflow:hidden;transition:transform .3s var(--mk-spring),background .25s,border-color .25s,color .25s}
+.mk-sz button:hover:not(:disabled){border-color:var(--mk-accent)}.mk-sz button:active:not(:disabled){transform:scale(.92)}
+.mk-sz button[aria-checked=true]{background:var(--mk-accent);border-color:var(--mk-accent);color:#fff;transform:translateY(-2px);box-shadow:0 8px 18px #1e90ff44}
+.mk-sz button:disabled{color:#a9bcd6;background:#f1f6fc;cursor:not-allowed}.mk-sz button:disabled::after{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:1.5px;background:#a9bcd6;transform:rotate(-30deg)}`,
+init(el){const bs=[...el.querySelectorAll('button')];bs.forEach(b=>b.onclick=()=>{if(b.disabled)return;bs.forEach(x=>x.setAttribute('aria-checked',x===b))})}},
+
+{g:'Boshqaruv elementlari',t:'Kategoriya chiplari (ko‘p tanlov)',d:'Tanlanganda ✓ ochiladi.',
+html:`<div class="mk-chp">${['Elektronika','Kiyim','Sport','Uy-ro\'zg\'or','Go\'zallik'].map((c,i)=>`<button aria-pressed="${i===1}"><i>${ic('check')}</i>${c}</button>`).join('')}</div>`,
+css:`.mk-chp{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:300px}.mk-chp button{display:inline-flex;align-items:center;height:38px;padding:0 14px;border-radius:99px;border:1.5px solid var(--mk-border);background:var(--mk-surface);color:var(--mk-fg);font:600 13px system-ui;cursor:pointer;transition:all .3s var(--mk-spring)}
+.mk-chp i{width:0;overflow:hidden;display:inline-flex;transition:width .3s var(--mk-spring),margin .3s}.mk-chp .mk-ic{width:16px;height:16px;stroke-width:3}
+.mk-chp button[aria-pressed=true]{background:var(--mk-soft);border-color:var(--mk-accent);color:var(--mk-ink)}.mk-chp button[aria-pressed=true] i{width:16px;margin-right:6px}.mk-chp button:active{transform:scale(.93)}`,
+init(el){el.querySelectorAll('button').forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true'))}},
+
+/* ---------------- HOLAT VA XABAR ---------------- */
+{g:'Holat va xabarlar',t:'Toast (Bekor qilish bilan)',d:'Pastdan chiqadi, chiziq tugaguncha "Bekor qilish" mumkin.',
+html:`<div class="mk-tw"><button class="mk-btn mk-ghost">Mahsulotni o'chirish</button><div class="mk-toast" role="status"><span>Mahsulot o'chirildi</span><button>Bekor qilish</button><i></i></div></div>`,
+css:`.mk-tw{display:grid;gap:14px;justify-items:center}.mk-toast{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;background:#0b1f3a;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;box-shadow:0 14px 30px #0b1f3a44;
+  opacity:0;transform:translateY(20px) scale(.92);pointer-events:none;transition:transform .45s var(--mk-spring),opacity .25s}.mk-toast.on{opacity:1;transform:none;pointer-events:auto}
+.mk-toast button{border:0;background:none;color:#6ec0ff;font:800 14px system-ui;cursor:pointer}.mk-toast i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--mk-accent);transform-origin:left}
+.mk-toast.on i{animation:mkdrain 4s linear forwards}@keyframes mkdrain{to{transform:scaleX(0)}}`,
+init(el){const t=el.querySelector('.mk-toast');let id;const hide=()=>t.classList.remove('on');
+  el.querySelector('.mk-ghost').onclick=()=>{t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(id);id=setTimeout(hide,4000)};t.querySelector('button').onclick=()=>{clearTimeout(id);t.querySelector('span').textContent='Qaytarildi ✓';setTimeout(hide,700)}}},
+
+{g:'Holat va xabarlar',t:'Buyurtma holati (stepper)',d:'Chiziq to‘lib boradi, joriy bosqich nafas oladi.',
+html:`<div class="mk-os" style="--s:1"><div class="trk"><i></i></div>${['Qabul','Tayyor','Yo‘lda','Yetdi'].map((l,i)=>`<div class="st" style="--k:${i}"><b>${i+1}</b><span>${l}</span></div>`).join('')}<button class="mk-btn mk-ghost nx" style="height:36px;padding:0 14px;font-size:13px">Keyingi →</button></div>`,
+css:`.mk-os{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0;width:min(320px,100%);padding-top:6px;color:var(--mk-fg)}.mk-os .trk{position:absolute;left:12.5%;right:12.5%;top:20px;height:4px;border-radius:9px;background:#dcebfb;overflow:hidden}
+.mk-os .trk i{display:block;height:100%;background:var(--mk-accent);transform-origin:left;transform:scaleX(calc(var(--s)/3));transition:transform .7s var(--mk-ease)}
+.mk-os .st{position:relative;display:grid;justify-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--mk-muted)}.mk-os .st b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #c3d6ee;transition:all .45s var(--mk-spring);font-size:13px}
+.mk-os .st.dn b{background:var(--mk-accent);border-color:var(--mk-accent);color:#fff}.mk-os .st.dn{color:var(--mk-fg)}.mk-os .st.cur b{box-shadow:0 0 0 0 #1e90ff66;animation:mkcur 1.6s infinite;transform:scale(1.12)}
+@keyframes mkcur{70%{box-shadow:0 0 0 10px #1e90ff00}100%{box-shadow:0 0 0 0 #1e90ff00}}.mk-os .nx{grid-column:1/-1;justify-self:center;margin-top:14px}`,
+init(el){const r=el.querySelector('.mk-os'),st=[...r.querySelectorAll('.st')];let s=1;const draw=()=>{r.style.setProperty('--s',s);st.forEach((x,i)=>{x.classList.toggle('dn',i<=s);x.classList.toggle('cur',i===s&&s<3);x.querySelector('b').textContent=i<s||(i===s&&s===3)?'✓':i+1})};draw();
+  r.querySelector('.nx').onclick=()=>{s=s>=3?0:s+1;draw()}}},
+
+{g:'Holat va xabarlar',t:'Bildirishnoma qo‘ng‘irog‘i',d:'Yangi xabar kelganda tebranadi, son chiqadi.',
+html:`<div class="mk-bl"><button class="b" aria-label="Bildirishnomalar">${ic('bell','class="mk-ic bi"')}<i class="bd">0</i></button><button class="mk-btn mk-ghost" style="height:40px;padding:0 16px;font-size:13px">Xabar keldi</button></div>`,
+css:`.mk-bl{display:flex;gap:16px;align-items:center}.mk-bl .b{position:relative;width:52px;height:52px;border-radius:16px;border:1px solid var(--mk-border);background:var(--mk-surface);color:var(--mk-ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #1e90ff1a}
+.mk-bl .bi{transform-origin:50% 10%;width:24px;height:24px}.mk-bl .b.ring .bi{animation:mkring2 .9s var(--mk-ease)}@keyframes mkring2{15%{transform:rotate(20deg)}30%{transform:rotate(-18deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}}
+.mk-bl .bd{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:99px;background:var(--mk-danger);color:#fff;font:800 12px/22px system-ui;text-align:center;font-style:normal;padding:0 5px;transform:scale(0);transition:transform .4s var(--mk-spring)}.mk-bl .bd.on{transform:scale(1)}`,
+init(el){const b=el.querySelector('.b'),d=el.querySelector('.bd');let n=0;el.querySelector('.mk-btn').onclick=()=>{n++;d.textContent=n;d.classList.add('on');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring')};b.onclick=()=>{n=0;d.classList.remove('on')}}},
+
+{g:'Holat va xabarlar',t:'Skeleton → kontent',d:'Yuklanayotganda yaltiraydi, so‘ng silliq almashadi.',
+html:`<div class="mk-sk"><div class="ph"><span class="im"></span><span class="l1"></span><span class="l2"></span></div><div class="rl"><span class="e">👟</span><b>Yengil krossovka</b><small>380 000 so'm</small></div><button class="mk-btn mk-ghost" style="height:36px;padding:0 14px;font-size:13px">Qayta yuklash</button></div>`,
+css:`.mk-sk{position:relative;display:grid;gap:12px;justify-items:center;width:190px;color:var(--mk-fg)}.mk-sk .ph,.mk-sk .rl{grid-area:1/1;width:100%;display:grid;gap:8px;transition:opacity .5s,transform .5s var(--mk-ease)}.mk-sk .ph,.mk-sk .rl{padding:12px;background:var(--mk-surface);border:1px solid var(--mk-border);border-radius:18px}
+.mk-sk .ph span{display:block;border-radius:10px;background:linear-gradient(100deg,#e3eefb 30%,#f4f9ff 50%,#e3eefb 70%) 0 0/200% 100%;animation:mksh 1.3s linear infinite}@keyframes mksh{to{background-position:-200% 0}}
+.mk-sk .im{height:110px}.mk-sk .l1{height:12px}.mk-sk .l2{height:12px;width:55%}.mk-sk .rl{opacity:0;transform:translateY(8px);align-content:start;justify-items:start}.mk-sk .e{display:grid;place-items:center;height:110px;width:100%;border-radius:10px;background:linear-gradient(135deg,#dff0ff,#bfe0ff);font-size:54px}
+.mk-sk.ok .ph{opacity:0;pointer-events:none}.mk-sk.ok .rl{opacity:1;transform:none}.mk-sk small{color:var(--mk-muted)}.mk-sk>button{grid-row:2}`,
+init(el){const r=el.querySelector('.mk-sk');const run=()=>{r.classList.remove('ok');setTimeout(()=>r.classList.add('ok'),1500)};run();r.querySelector('button').onclick=run}},
+
+{g:'Holat va xabarlar',t:'Savat badge (bump)',d:'Mahsulot qo‘shilganda badge sakraydi.',
+html:`<div class="mk-cb"><button class="cb" aria-label="Savat">${ic('cart','class="mk-ic" style="width:24px;height:24px"')}<i>0</i></button><button class="mk-btn">${ic('plus')}Savatga</button></div>`,
+css:`.mk-cb{display:flex;gap:16px;align-items:center}.mk-cb .cb{position:relative;width:52px;height:52px;border-radius:16px;border:1px solid var(--mk-border);background:var(--mk-surface);color:var(--mk-ink);display:grid;place-items:center;cursor:pointer}
+.mk-cb i{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:99px;background:var(--mk-accent);color:#fff;font:800 12px/22px system-ui;text-align:center;font-style:normal;transform:scale(0);transition:transform .35s var(--mk-spring)}
+.mk-cb i.on{transform:scale(1)}.mk-cb i.b{animation:mkbm .45s var(--mk-spring)}@keyframes mkbm{40%{transform:scale(1.6)}}.mk-cb .cb.s{animation:mkwob .4s var(--mk-ease)}@keyframes mkwob{30%{transform:translateY(-5px)}}`,
+init(el){const i=el.querySelector('i'),c=el.querySelector('.cb');let n=0;el.querySelector('.mk-btn').onclick=()=>{n++;i.textContent=n;i.classList.add('on');i.classList.remove('b');c.classList.remove('s');void i.offsetWidth;i.classList.add('b');c.classList.add('s')}}},
+
+{g:'Holat va xabarlar',t:'Bo‘sh savat',d:'Qo‘lbola suzib turadi, tugma xaridga olib boradi.',
+html:`<div class="mk-em"><div class="bag">${ic('bag','class="mk-ic" style="width:42px;height:42px;stroke-width:1.8"')}</div><b>Savat bo'sh</b><small>Yoqqan mahsulotni qo'shing</small><button class="mk-btn" style="height:42px;font-size:14px">Xarid qilish</button></div>`,
+css:`.mk-em{display:grid;justify-items:center;gap:6px;color:var(--mk-fg)}.mk-em .bag{width:84px;height:84px;border-radius:50%;background:var(--mk-soft);color:var(--mk-accent);display:grid;place-items:center;animation:mkfloat 3s ease-in-out infinite;box-shadow:0 10px 24px #1e90ff22}
+@keyframes mkfloat{50%{transform:translateY(-8px)}}.mk-em small{color:var(--mk-muted);margin-bottom:8px}`,init(){}},
+
+/* ---------------- TO'LOV VA FORMA ---------------- */
+{g:'To‘lov va formalar',t:'To‘lov usuli tanlash',d:'Tanlangan karta ko‘tariladi, radio nuqta o‘sib chiqadi.',
+html:`<div class="mk-pay" role="radiogroup">${[['Humo •••• 4242','💳'],['Uzcard •••• 9015','💳'],['Naqd pul','💵']].map((p,i)=>`<button role="radio" aria-checked="${i===0}"><span class="r"></span><em>${p[1]}</em><b>${p[0]}</b></button>`).join('')}</div>`,
+css:`.mk-pay{display:grid;gap:8px;width:min(290px,100%)}.mk-pay button{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px;border-radius:16px;border:1.5px solid var(--mk-border);background:var(--mk-surface);color:var(--mk-fg);cursor:pointer;text-align:left;transition:all .35s var(--mk-spring)}
+.mk-pay em{font-style:normal;font-size:20px}.mk-pay b{flex:1;font-size:14px}.mk-pay .r{width:20px;height:20px;border-radius:50%;border:2px solid #b4c9e4;display:grid;place-items:center;flex:none;transition:border-color .25s}
+.mk-pay .r::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--mk-accent);transform:scale(0);transition:transform .35s var(--mk-spring)}
+.mk-pay button[aria-checked=true]{border-color:var(--mk-accent);background:var(--mk-soft);transform:translateX(4px);box-shadow:0 8px 18px #1e90ff26}.mk-pay button[aria-checked=true] .r{border-color:var(--mk-accent)}.mk-pay button[aria-checked=true] .r::after{transform:scale(1)}`,
+init(el){const bs=[...el.querySelectorAll('button')];bs.forEach(b=>b.onclick=()=>bs.forEach(x=>x.setAttribute('aria-checked',x===b)))}},
+
+{g:'To‘lov va formalar',t:'Karta raqami (brend aniqlash)',d:'Humo 9860, Uzcard 8600, Visa 4… yozilganda belgi paydo bo‘ladi.',
+html:`<div class="mk-cn"><label><input inputmode="numeric" maxlength="19" placeholder=" " autocomplete="off"><span>Karta raqami</span><em class="br"></em></label><small></small></div>`,
+css:`.mk-cn{width:min(290px,100%);display:grid;gap:6px;color:var(--mk-fg)}.mk-cn label{position:relative;display:block}
+.mk-cn input{width:100%;height:56px;border-radius:14px;border:1.5px solid var(--mk-border);background:var(--mk-surface);padding:18px 72px 0 14px;font:600 17px ui-monospace,Menlo,monospace;letter-spacing:.06em;color:var(--mk-fg);outline:0;transition:border-color .25s,box-shadow .25s}
+.mk-cn input:focus{border-color:var(--mk-accent);box-shadow:0 0 0 4px #1e90ff22}.mk-cn input.bad{border-color:var(--mk-danger)}.mk-cn input.ok{border-color:var(--mk-ok)}
+.mk-cn span{position:absolute;left:14px;top:18px;color:var(--mk-muted);font-size:15px;pointer-events:none;transform-origin:left;transition:transform .3s var(--mk-ease)}.mk-cn input:focus+span,.mk-cn input:not(:placeholder-shown)+span{transform:translateY(-12px) scale(.75)}
+.mk-cn .br{position:absolute;right:12px;top:50%;margin-top:-13px;font:900 11px system-ui;font-style:italic;color:#fff;background:var(--mk-accent);border-radius:7px;padding:5px 9px;opacity:0;transform:scale(.6);transition:opacity .25s,transform .4s var(--mk-spring)}.mk-cn .br.on{opacity:1;transform:none}
+.mk-cn small{min-height:16px;font-size:12px}`,
+init(el){const i=el.querySelector('input'),b=el.querySelector('.br'),m=el.querySelector('small');const luhn=s=>{let t=0,a=false;for(let k=s.length-1;k>=0;k--){let d=+s[k];if(a){d*=2;if(d>9)d-=9}t+=d;a=!a}return s.length===16&&t%10===0};
+  i.oninput=()=>{const d=i.value.replace(/\D/g,'').slice(0,16);i.value=d.replace(/(.{4})/g,'$1 ').trim();const br=/^9860/.test(d)?'HUMO':/^8600/.test(d)?'UZCARD':/^4/.test(d)?'VISA':/^5[1-5]/.test(d)?'MASTERCARD':'';b.textContent=br;b.classList.toggle('on',!!br);
+    i.classList.remove('bad','ok');m.textContent='';if(d.length===16){const ok=luhn(d);i.classList.add(ok?'ok':'bad');m.textContent=ok?'✓ To‘g‘ri':'✕ Raqam noto‘g‘ri';m.style.color=ok?'var(--mk-ok)':'var(--mk-danger)'}}}},
+
+{g:'To‘lov va formalar',t:'Yetkazish vaqti',d:'Slot tanlanganda chiziq ostida progress to‘ladi.',
+html:`<div class="mk-slot">${['Bugun 18–20','Ertaga 10–12','Ertaga 14–16','Ertaga 18–20'].map((s,i)=>`<button aria-pressed="${i===1}"><b>${s.split(' ')[0]}</b><span>${s.split(' ')[1]}</span></button>`).join('')}</div>`,
+css:`.mk-slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(290px,100%)}.mk-slot button{display:grid;gap:2px;justify-items:start;padding:10px 14px;border-radius:14px;border:1.5px solid var(--mk-border);background:var(--mk-surface);color:var(--mk-fg);cursor:pointer;transition:all .3s var(--mk-spring)}
+.mk-slot b{font-size:12px;color:var(--mk-muted)}.mk-slot span{font-weight:800;font-size:15px}.mk-slot button[aria-pressed=true]{border-color:var(--mk-accent);background:var(--mk-accent);color:#fff;transform:translateY(-2px);box-shadow:0 8px 18px #1e90ff44}
+.mk-slot button[aria-pressed=true] b{color:#ffffffcc}.mk-slot button:active{transform:scale(.95)}`,
+init(el){const bs=[...el.querySelectorAll('button')];bs.forEach(b=>b.onclick=()=>bs.forEach(x=>x.setAttribute('aria-pressed',x===b)))}},
+
+{g:'To‘lov va formalar',t:'Suzuvchi label (validatsiya)',d:'Label tepaga chiqadi, noto‘g‘ri bo‘lsa silkinadi.',
+html:`<form class="mk-fi" novalidate><label><input type="email" placeholder=" " autocomplete="off"><span>Email</span></label><small></small><button class="mk-btn" style="height:44px;font-size:14px">Tekshirish</button></form>`,
+css:`.mk-fi{display:grid;gap:8px;width:min(290px,100%)}.mk-fi label{position:relative;display:block}.mk-fi input{width:100%;height:56px;border-radius:14px;border:1.5px solid var(--mk-border);background:var(--mk-surface);padding:18px 14px 0;font:600 16px system-ui;color:var(--mk-fg);outline:0;transition:border-color .25s,box-shadow .25s}
+.mk-fi input:focus{border-color:var(--mk-accent);box-shadow:0 0 0 4px #1e90ff22}.mk-fi span{position:absolute;left:14px;top:18px;color:var(--mk-muted);pointer-events:none;transform-origin:left;transition:transform .3s var(--mk-ease)}
+.mk-fi input:focus+span,.mk-fi input:not(:placeholder-shown)+span{transform:translateY(-12px) scale(.75)}.mk-fi input.bad{border-color:var(--mk-danger);animation:mksk2 .4s}.mk-fi input.ok{border-color:var(--mk-ok)}
+@keyframes mksk2{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}.mk-fi small{min-height:16px;font-size:12px}`,
+init(el){const f=el.querySelector('form'),i=f.querySelector('input'),m=f.querySelector('small');f.onsubmit=e=>{e.preventDefault();const ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(i.value);i.classList.remove('bad','ok');void i.offsetWidth;i.classList.add(ok?'ok':'bad');m.textContent=ok?'✓ Email to‘g‘ri':'✕ Email noto‘g‘ri';m.style.color=ok?'var(--mk-ok)':'var(--mk-danger)'}}},
+
+{g:'To‘lov va formalar',t:'SMS kod (OTP)',d:'Raqam yozilganda keyingi katakka o‘tadi, to‘lsa tasdiqlanadi.',
+html:`<div class="mk-otp"><div class="bx">${Array(6).fill('<input inputmode="numeric" maxlength="1" aria-label="Kod raqami">').join('')}</div><small>Kod: 123456</small></div>`,
+css:`.mk-otp{display:grid;gap:10px;justify-items:center}.mk-otp .bx{display:flex;gap:7px}.mk-otp input{width:42px;height:54px;border-radius:12px;border:1.5px solid var(--mk-border);background:var(--mk-surface);text-align:center;font:800 22px system-ui;color:var(--mk-fg);outline:0;transition:all .25s var(--mk-spring)}
+.mk-otp input:focus{border-color:var(--mk-accent);transform:translateY(-3px);box-shadow:0 8px 16px #1e90ff33}.mk-otp input:not(:placeholder-shown),.mk-otp input.f{background:var(--mk-soft);border-color:var(--mk-accent)}
+.mk-otp.ok input{background:var(--mk-ok);border-color:var(--mk-ok);color:#fff;animation:mkwave .5s var(--mk-spring) backwards;animation-delay:calc(var(--k)*60ms)}@keyframes mkwave{40%{transform:translateY(-8px)}}
+.mk-otp.bad .bx{animation:mksk3 .4s}@keyframes mksk3{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}.mk-otp small{color:var(--mk-muted);font-size:12px}`,
+init(el){const r=el.querySelector('.mk-otp'),is=[...r.querySelectorAll('input')];is.forEach((x,k)=>{x.style.setProperty('--k',k);
+  x.oninput=()=>{x.value=x.value.replace(/\D/g,'');x.classList.toggle('f',!!x.value);if(x.value&&is[k+1])is[k+1].focus();const code=is.map(y=>y.value).join('');if(code.length===6){const ok=code==='123456';r.classList.add(ok?'ok':'bad');setTimeout(()=>{r.classList.remove('ok','bad');is.forEach(y=>{y.value='';y.classList.remove('f')});is[0].blur()},1400)}};
+  x.onkeydown=e=>{if(e.key==='Backspace'&&!x.value&&is[k-1]){is[k-1].focus()}}})}},
+
+{g:'To‘lov va formalar',t:'Akkordeon (tavsif / FAQ)',d:'Balandlik silliq ochiladi, belgi aylanadi.',
+html:`<div class="mk-acc">${[['Yetkazish qancha vaqt oladi?','Toshkent bo\'ylab 1–2 kun, viloyatlarga 3–4 kun.'],['Qaytarish mumkinmi?','14 kun ichida, mahsulot ishlatilmagan bo\'lsa.']].map((q,i)=>`<div class="it ${i===0?'open':''}"><button aria-expanded="${i===0}"><span>${q[0]}</span>${ic('plus')}</button><div class="pn"><div><p>${q[1]}</p></div></div></div>`).join('')}</div>`,
+css:`.mk-acc{width:min(300px,100%);display:grid;gap:8px;color:var(--mk-fg)}.mk-acc .it{border:1.5px solid var(--mk-border);border-radius:16px;background:var(--mk-surface);overflow:hidden;transition:border-color .3s,box-shadow .3s}.mk-acc .it.open{border-color:var(--mk-accent);box-shadow:0 8px 20px #1e90ff22}
+.mk-acc button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;border:0;background:none;color:inherit;font:700 14px system-ui;text-align:left;cursor:pointer}.mk-acc .mk-ic{color:var(--mk-accent);transition:transform .45s var(--mk-spring)}.mk-acc .open .mk-ic{transform:rotate(135deg)}
+.mk-acc .pn{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--mk-ease)}.mk-acc .open .pn{grid-template-rows:1fr}.mk-acc .pn>div{overflow:hidden}.mk-acc p{margin:0;padding:0 14px 14px;color:var(--mk-muted);font-size:13px;line-height:1.5}`,
+init(el){el.querySelectorAll('.it').forEach(it=>it.querySelector('button').onclick=()=>{const o=!it.classList.contains('open');el.querySelectorAll('.it').forEach(x=>{x.classList.remove('open');x.querySelector('button').setAttribute('aria-expanded',false)});if(o){it.classList.add('open');it.querySelector('button').setAttribute('aria-expanded',true)}})}},
+
+{g:'To‘lov va formalar',t:'Sevimli kartochka (surib o‘chirish)',d:'Chapga suring: qizil "O‘chirish" ochiladi.',
+html:`<div class="mk-sw2"><div class="bg">${ic('trash','class="mk-ic"')}</div><div class="row"><span>🧥</span><div><b>Qishki kurtka</b><small>890 000 so'm</small></div></div></div>`,
+css:`.mk-sw2{position:relative;width:min(290px,100%);height:68px;border-radius:18px;overflow:hidden;touch-action:pan-y;user-select:none}.mk-sw2 .bg{position:absolute;inset:0;background:var(--mk-danger);color:#fff;display:flex;justify-content:flex-end;align-items:center;padding-right:24px}
+.mk-sw2 .row{position:relative;height:100%;display:flex;gap:12px;align-items:center;padding:0 14px;background:var(--mk-surface);border:1px solid var(--mk-border);border-radius:18px;color:var(--mk-fg);cursor:grab;transition:transform .45s var(--mk-spring)}.mk-sw2 .row.d{transition:none;cursor:grabbing}
+.mk-sw2 .row span{font-size:30px}.mk-sw2 small{display:block;color:var(--mk-muted)}.mk-sw2.gone{height:0;opacity:0;transition:height .35s,opacity .3s}`,
+init(el){const r=el.querySelector('.mk-sw2'),w=r.querySelector('.row');let x0=0,dx=0,dr=false;
+  w.addEventListener('pointerdown',e=>{dr=true;x0=e.clientX;w.setPointerCapture(e.pointerId);w.classList.add('d')});
+  w.addEventListener('pointermove',e=>{if(!dr)return;dx=Math.min(0,e.clientX-x0);w.style.transform=`translateX(${dx}px)`});
+  const end=()=>{if(!dr)return;dr=false;w.classList.remove('d');if(dx<-110){w.style.transform='translateX(-120%)';r.classList.add('gone');setTimeout(()=>{r.classList.remove('gone');w.style.transform=''},1800)}else w.style.transform='';dx=0};
+  w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end)}},
+];
+
+/* ===========================================================================
+   RENDER: har bir demo uchun karta + kod bo'limi
+   =========================================================================== */
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function copy(text,btn){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){try{const t=document.createElement('textarea');t.value=text;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch(x){}}
+  const old=btn.textContent;btn.textContent=ok?'Nusxalandi ✓':'Qo‘lda belgilang';btn.classList.toggle('ok',ok);setTimeout(()=>{btn.textContent=old;btn.classList.remove('ok')},1500)}
+$('#demoCss').textContent=DEMOS.map(d=>d.css).join('\n');
+$('#basePre').textContent=BASE_CSS;$('#baseCopy').onclick=e=>copy(BASE_CSS,e.currentTarget);
+const app=$('#app');let lastG='',grid,gi=0;const GROUPS=[];
+DEMOS.forEach((d,i)=>{
+  if(d.g!==lastG){lastG=d.g;const h=document.createElement('div');h.className='grp';h.id='g'+(++gi);const n=DEMOS.filter(x=>x.g===d.g).length;h.innerHTML=`${d.g}<em>${n}</em>`;app.append(h);GROUPS.push([h.id,d.g]);grid=document.createElement('div');grid.className='grid';app.append(grid)}
+  const initSrc=d.init.toString().replace(/^init\(el\)\s*/,'function init(el) ');
+  const code=`<!-- HTML -->\n<div id="demo">\n${d.html}\n</div>\n\n/* CSS (avval umumiy CSS) */\n${d.css}\n\n// JS\n${initSrc}\ninit(document.getElementById('demo'));`;
+  const c=document.createElement('section');c.className='card';
+  c.innerHTML=`<h3>${d.t}</h3><p>${d.d}</p><div class="stage"></div><details><summary>${'Kod'.length?'HTML + CSS + JS':''}</summary><pre></pre><button class="copy">Kodni nusxalash</button></details>`;
+  $('.stage',c).innerHTML=d.html;$('pre',c).textContent=code;$('.copy',c).onclick=e=>copy(code,e.currentTarget);
+  c.style.setProperty('--i',i);grid.append(c);try{d.init($('.stage',c))}catch(e){console.error(d.t,e)}
+});
+$('#stN').textContent=DEMOS.length;$('#stG').textContent=GROUPS.length;
+$('#jump').innerHTML=GROUPS.map(([id,n])=>`<a href="#${id}">${n}</a>`).join('');
+const links=[...document.querySelectorAll('#jump a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-90px 0px -70% 0px'});
+GROUPS.forEach(([id])=>io.observe(document.getElementById(id)));
+</script>
+</body>
+</html>

@@ -17,6 +17,7 @@ GitHub Pages: `main` ga push qiling → `.github/workflows/pages.yml` o'zi joyla
 | Yo'l | Mazmun |
 |---|---|
 | `index.html` | Barcha demolar, har biri izohlangan |
+| `animated-icons.html` | Animatsiyali ikonkalar (hamburger, yurak, bell…), to'liq ekranli menyu, FAB va animatsiyali tugmalar |
 | `product.html` | Mahsulot sahifasi: galereya, variantlar, sharhlar, buyurtma kuzatuvi, sticky savat paneli |
 | `marketplace.html` | Marketplace demo: katalog, savat, promo, karta qo'shish, to'lov |
 | `docs/PORTING.md` | JS / React / Vue / Svelte / Tailwind ga o'tkazish qo'llanmasi |

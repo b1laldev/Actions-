@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Animatsiyali ikonkalar va tugmalar</title>
+<meta name="claude:search" content="Gallery of animated SVG icons and buttons: hamburger menu morphing into X or arrow with a full-screen staggered menu, heart burst, bell ring, copy to check, download, send plane, trash lid, lock, eye, volume, sun moon, speed dial FAB, ripple, shine, gradient border and loading buttons. Tap any icon to play. Dark playful icon animation showcase.">
+<!--
+  ANIMATSIYALI IKONKALAR VA TUGMALAR
+  ==================================
+  Hammasi sof SVG + CSS (kutubxonasiz). JS faqat klassni almashtiradi:
+    data-tg           -> bosganda .on ni almashtiradi (hamburger, play/pause, chevron…)
+    data-once="ms"    -> bosganda .on ni ms vaqtga qo'yadi, keyin o'zi qaytadi (bell, copy, download…)
+  Istalgan ikonkani nusxalash: <button class="ib" data-tg>…<svg>…</svg></button> + shu ikonkaning CSS bloki.
+-->
+<style>
+:root{--bg:#0b0b12;--card:#14141d;--card2:#1c1c28;--line:#2b2b3b;--text:#ececf6;--muted:#8d8da4;--accent:#7c5cff;--pink:#ff5c7a;--ok:#3ddc97;--warn:#ffc857;
+  --ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1);--io:cubic-bezier(.65,0,.35,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px 14px 70px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:clamp(26px,6vw,40px);margin:0 0 6px;letter-spacing:-.03em}
+.sub{color:var(--muted);margin:0 0 24px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:34px 0 12px;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+.cell{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 8px 12px;display:grid;justify-items:center;gap:10px}
+.cell small{color:var(--muted);font-size:12px;text-align:center}
+.ib{width:64px;height:64px;border-radius:20px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:#fff;transition:transform .2s var(--spring),background .3s,border-color .3s}
+.ib:active{transform:scale(.88)}
+.ib svg{width:30px;height:30px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib svg *{transform-box:fill-box;transform-origin:center}
+@media (hover:hover){.ib:hover{border-color:#44445c}}
+
+/* ================= HAMBURGER VARIANTLARI ================= */
+/* A: ≡ → ✕ */
+.hA line{transition:transform .45s var(--spring),opacity .25s}
+.hA.on .l1{transform:translateY(5px) rotate(45deg)}.hA.on .l2{opacity:0;transform:scaleX(0)}.hA.on .l3{transform:translateY(-5px) rotate(-45deg)}
+/* B: ≡ → ← */
+.hB line{transition:transform .45s var(--spring)}
+.hB .l1,.hB .l3{transform-origin:left center!important}
+.hB.on .l1{transform:translateY(5px) rotate(-40deg) scaleX(.6)}.hB.on .l3{transform:translateY(-5px) rotate(40deg) scaleX(.6)}
+/* C: ≡ → ✕ + aylanish */
+.hC svg{transition:transform .6s var(--spring)}.hC.on svg{transform:rotate(180deg)}
+.hC line{transition:transform .5s var(--spring),opacity .2s}
+.hC.on .l1{transform:translateY(5px) rotate(45deg)}.hC.on .l2{opacity:0}.hC.on .l3{transform:translateY(-5px) rotate(-45deg)}
+/* D: chiziqlar uzunligi o'zgaradi → ✕ (qisqa-uzun) */
+.hD .l2{transition:transform .35s var(--ease)}
+.hD .l1,.hD .l3{transition:transform .45s var(--spring)}
+.hD .l3{transform:translateX(3.6px) scaleX(.55)}
+.hD.on .l1{transform:translateY(5px) rotate(45deg)}.hD.on .l2{transform:scaleX(0)}.hD.on .l3{transform:translateY(-5px) rotate(-45deg)}
+
+/* ================= PLUS / CHEVRON / PLAY ================= */
+.pl svg{transition:transform .5s var(--spring)}.pl.on svg{transform:rotate(135deg)}
+.mn .v{transition:transform .4s var(--spring)}.mn.on .v{transform:scaleY(0)}
+.cv line{transition:transform .5s var(--spring)}
+.cv.on .a{transform:rotate(-90deg)}.cv.on .b{transform:rotate(90deg)}
+.pp .play,.pp .pause{transition:opacity .25s,transform .45s var(--spring),filter .25s}
+.pp .pause{opacity:0;transform:scale(.4) rotate(-90deg);filter:blur(4px)}
+.pp.on .play{opacity:0;transform:scale(.4) rotate(90deg);filter:blur(4px)}.pp.on .pause{opacity:1;transform:none;filter:none}
+.pp .play{fill:currentColor}
+.sx .s,.sx .x{transition:opacity .25s,transform .45s var(--spring),filter .25s}
+.sx .x{opacity:0;transform:scale(.4) rotate(-90deg);filter:blur(4px)}.sx.on .s{opacity:0;transform:scale(.4) rotate(90deg);filter:blur(4px)}.sx.on .x{opacity:1;transform:none;filter:none}
+
+/* ================= HEART / STAR / BOOKMARK / THUMB ================= */
+.hr .p{transition:fill .3s,stroke .3s}
+.hr.on .p{fill:var(--pink);stroke:var(--pink)}
+.hr.on svg{animation:pop .5s var(--spring)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.hr .pt{opacity:0;fill:var(--pink);stroke:none}
+.hr.on .pt{animation:burst .6s var(--ease) forwards}
+@keyframes burst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.2)}}
+.st .p{transition:fill .3s,stroke .3s}.st.on .p{fill:var(--warn);stroke:var(--warn)}.st.on svg{animation:spinpop .6s var(--spring)}
+@keyframes spinpop{0%{transform:scale(.5) rotate(-144deg)}100%{transform:none}}
+.bm .f{fill:var(--accent);stroke:none;transform-origin:center bottom!important;transform:scaleY(0);transition:transform .45s var(--ease)}
+.bm.on .f{transform:scaleY(1)}.bm.on svg{animation:bounce .5s var(--spring)}.bm .o{transition:stroke .3s}.bm.on .o{stroke:var(--accent)}
+@keyframes bounce{0%{transform:translateY(0)}40%{transform:translateY(-6px)}100%{transform:none}}
+.th.on svg{animation:thumb .6s var(--spring)}.th .p{transition:fill .3s}.th.on .p{fill:var(--accent);stroke:var(--accent)}
+@keyframes thumb{0%{transform:rotate(0)}30%{transform:rotate(-22deg) scale(1.15)}100%{transform:none}}
+
+/* ================= BELL / MAIL / WIFI ================= */
+.bl svg{transform-origin:50% 5%}.bl.on svg{animation:ring 1s var(--io)}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(18deg)}30%{transform:rotate(-16deg)}45%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}75%{transform:rotate(4deg)}}
+.bl .dot{fill:var(--pink);stroke:none;transform:scale(0);transition:transform .4s var(--spring)}.bl.on .dot,.bl.has .dot{transform:scale(1)}
+.ml .flap{transform-origin:12px 7px!important;transition:transform .5s var(--spring)}.ml.on .flap{transform:scaleY(-1)}
+.ml .let{transition:transform .5s var(--spring) .05s;fill:#fff;stroke:none;opacity:0}.ml.on .let{opacity:1;transform:translateY(-5px)}
+.wf .w{opacity:.25;transition:opacity .3s}.wf.on .w{animation:wf 1.2s var(--io) infinite}.wf.on .w2{animation-delay:.2s}.wf.on .w3{animation-delay:.4s}
+@keyframes wf{0%,100%{opacity:.25}40%{opacity:1}}
+
+/* ================= COPY / DOWNLOAD / SEND ================= */
+.cp .copy,.cp .ck{transition:opacity .25s,transform .4s var(--spring)}
+.cp .ck{opacity:0;stroke:var(--ok);stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .45s var(--ease) .1s,opacity .1s}
+.cp.on .copy{opacity:0;transform:scale(.6)}.cp.on .ck{opacity:1;stroke-dashoffset:0}
+.dl .arr{transition:none}.dl.on .arr{animation:dl 1s var(--ease)}
+@keyframes dl{0%{transform:translateY(0);opacity:1}45%{transform:translateY(9px);opacity:0}46%{transform:translateY(-10px);opacity:0}100%{transform:translateY(0);opacity:1}}
+.dl.on .tray{animation:tray 1s var(--ease)}@keyframes tray{40%{stroke:var(--ok)}100%{stroke:currentColor}}
+.sd.on .plane{animation:fly 1s var(--ease)}
+@keyframes fly{0%{transform:translate(0,0)}40%{transform:translate(18px,-18px);opacity:0}41%{transform:translate(-18px,18px);opacity:0}100%{transform:translate(0,0);opacity:1}}
+
+/* ================= TRASH / LOCK / EYE / VOLUME ================= */
+.tr .lid{transform-origin:5px 6px!important;transition:transform .45s var(--spring)}.tr.on .lid{transform:rotate(-28deg) translateY(-2px)}
+.tr .body{transition:stroke .3s}.tr.on .body{stroke:var(--pink)}
+.lk .sh{transform-origin:17px 11px!important;transition:transform .5s var(--spring)}.lk.on .sh{transform:translateY(-3px) rotate(-28deg)}
+.lk .bd{transition:fill .3s}.lk.on .bd{stroke:var(--ok)}.lk.on .sh{stroke:var(--ok)}
+.ey .slash{stroke-dasharray:26;stroke-dashoffset:26;transition:stroke-dashoffset .4s var(--ease)}.ey.on .slash{stroke-dashoffset:0}
+.ey .pu{transition:transform .35s var(--ease),opacity .25s}.ey.on .pu{opacity:0;transform:scale(.3)}
+.vo .w1,.vo .w2{transition:opacity .25s,transform .4s var(--spring)}.vo.on .w1,.vo.on .w2{opacity:0;transform:scale(.4) translateX(-4px)}
+.vo .xx{stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .35s var(--ease) .1s}.vo.on .xx{stroke-dashoffset:0}
+
+/* ================= SUN-MOON / GEAR / REFRESH / CART / LOADER ================= */
+.sm .rays{transition:transform .6s var(--spring),opacity .3s}.sm.on .rays{transform:rotate(90deg) scale(0);opacity:0}
+.sm .core{transition:transform .5s var(--spring)}.sm.on .core{transform:scale(1.5)}
+.sm .cut{transform:translate(14px,-14px);transition:transform .5s var(--ease)}.sm.on .cut{transform:translate(0,0)}
+.ge svg{transition:transform .7s var(--spring)}.ge.on svg{transform:rotate(120deg)}
+.rf.on svg{animation:spin .8s var(--io)}@keyframes spin{to{transform:rotate(360deg)}}
+.ct .it{opacity:0;transform:translateY(-14px)}.ct.on .it{animation:drop .6s var(--spring) forwards}.ct.on .cart{animation:cartb .6s var(--ease)}
+@keyframes drop{0%{opacity:0;transform:translateY(-14px)}40%{opacity:1}100%{opacity:1;transform:translateY(0)}}@keyframes cartb{50%{transform:translateX(2px)}}
+.ld circle{fill:currentColor;stroke:none;animation:dots 1s var(--io) infinite}.ld circle:nth-child(2){animation-delay:.15s}.ld circle:nth-child(3){animation-delay:.3s}
+@keyframes dots{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+.sp svg{animation:spin 1s linear infinite}
+
+/* ================= HAMBURGER MENYU (to'liq demo) ================= */
+.phone{position:relative;max-width:420px;height:520px;margin:0 auto;border-radius:30px;background:var(--card);border:1px solid var(--line);overflow:hidden;isolation:isolate}
+.bar{position:relative;z-index:12;display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+.bar b{font-size:18px;letter-spacing:-.02em;transition:opacity .3s}
+.bar .ib{width:48px;height:48px;border-radius:16px;position:relative;z-index:12}
+.phone .content{padding:8px 18px;color:var(--muted)}
+.phone .content div{height:14px;border-radius:7px;background:var(--card2);margin:12px 0}
+.menu{position:absolute;inset:0;z-index:10;background:linear-gradient(160deg,#2a1f6b,#7c5cff 70%,#ff5c7a);
+  clip-path:circle(0px at 40px 38px);transition:clip-path .7s var(--io);display:flex;flex-direction:column;justify-content:center;padding:70px 30px 30px;gap:4px;pointer-events:none}
+.menu.on{clip-path:circle(160% at 40px 38px);pointer-events:auto}
+.menu a{display:block;font-size:34px;font-weight:800;letter-spacing:-.03em;color:#fff;text-decoration:none;padding:6px 0;opacity:0;transform:translateY(26px);
+  transition:opacity .3s,transform .4s var(--ease)}
+.menu.on a{opacity:1;transform:none;transition-duration:.5s;transition-delay:calc(.25s + var(--i)*70ms)}
+.menu a span{display:inline-block;font-size:13px;font-weight:600;opacity:.6;margin-right:12px;vertical-align:middle}
+.menu .foot{margin-top:24px;color:#ffffffb3;font-size:13px;opacity:0;transition:opacity .4s .7s}.menu.on .foot{opacity:1}
+
+/* ================= FAB (speed dial) ================= */
+.fabw{position:relative;height:210px;display:grid;place-items:end center;padding-bottom:6px}
+.fab{position:relative;z-index:2;width:62px;height:62px;border-radius:50%;background:var(--accent);box-shadow:0 10px 24px #7c5cff66;display:grid;place-items:center;transition:transform .2s var(--spring)}
+.fab:active{transform:scale(.92)}
+.fab svg{width:28px;height:28px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;transition:transform .5s var(--spring)}
+.fabw.on .fab svg{transform:rotate(135deg)}
+.mini{position:absolute;bottom:6px;left:50%;width:48px;height:48px;margin-left:-24px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;
+  opacity:0;transform:translate(0,0) scale(.3);pointer-events:none;transition:transform .45s var(--spring),opacity .25s;transition-delay:calc((2 - var(--i))*40ms)}
+.mini svg{width:22px;height:22px;stroke:#fff;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fabw.on .mini{opacity:1;pointer-events:auto;transform:translate(var(--x),var(--y)) scale(1);transition-delay:calc(var(--i)*55ms)}
+
+/* ================= ANIMATSIYALI TUGMALAR ================= */
+.btns{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.bc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:10px;justify-items:stretch}
+.bc small{color:var(--muted);font-size:12px;text-align:center}
+.btn{position:relative;height:50px;border-radius:14px;background:var(--accent);color:#fff;font-weight:700;overflow:hidden;display:grid;place-items:center;transition:transform .2s var(--spring)}
+.btn:active{transform:scale(.96)}
+/* ripple */
+.rip .r{position:absolute;border-radius:50%;background:#fff6;transform:scale(0);animation:rip .7s var(--ease) forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+/* shine */
+.shine::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff66,transparent);transform:skewX(-20deg)}
+.shine.go::before{animation:sh .8s var(--ease)}@keyframes sh{to{left:130%}}
+/* aylanuvchi gradient border */
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.gb{background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),#7c5cff,#ff5c7a,#ffc857,#3ddc97,#7c5cff) border-box;border:2px solid transparent;animation:rot 3s linear infinite}
+@keyframes rot{to{--a:360deg}}
+/* loading morph */
+.lm{transition:width .45s var(--io),border-radius .45s var(--io),background .3s,transform .2s var(--spring);width:100%;justify-self:center}
+.lm .t{transition:opacity .2s}.lm .sp2,.lm svg{position:absolute;opacity:0}
+.lm .sp2{width:22px;height:22px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%}
+.lm.load{width:50px;border-radius:50%}.lm.load .t{opacity:0}.lm.load .sp2{opacity:1;animation:spin .7s linear infinite}
+.lm svg{width:24px;height:24px;stroke:#06281a;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:28;stroke-dashoffset:28}
+.lm.done{width:50px;border-radius:50%;background:var(--ok)}.lm.done .t{opacity:0}.lm.done svg{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .45s var(--ease) .1s}
+/* text roll */
+.roll{height:50px}.roll span{display:block;transition:transform .45s var(--ease)}.roll .a{position:absolute}.roll .b{position:absolute;transform:translateY(120%)}
+.roll.on .a{transform:translateY(-120%)}.roll.on .b{transform:none}
+@media (hover:hover){.roll:hover .a{transform:translateY(-120%)}.roll:hover .b{transform:none}}
+/* arrow slide */
+.arrow{display:flex;gap:10px;align-items:center;justify-content:center}
+.arrow svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--spring)}
+.arrow.on svg{animation:slide .7s var(--ease)}@keyframes slide{40%{transform:translateX(26px);opacity:0}41%{transform:translateX(-22px);opacity:0}100%{transform:none;opacity:1}}
+@media (hover:hover){.arrow:hover svg{transform:translateX(5px)}}
+/* 3D press */
+.d3{background:var(--accent);box-shadow:0 6px 0 #4a34b8;transition:transform .1s,box-shadow .1s;margin-bottom:6px}.d3:active{transform:translateY(5px);box-shadow:0 1px 0 #4a34b8}
+/* neon pulse */
+.neon{background:#101018;border:1px solid var(--ok);color:var(--ok);animation:neon 1.8s ease-in-out infinite}
+@keyframes neon{0%,100%{box-shadow:0 0 0 0 #3ddc9755,inset 0 0 0 0 #3ddc9722}50%{box-shadow:0 0 22px 4px #3ddc9755,inset 0 0 14px 2px #3ddc9722}}
+/* obuna */
+.sub .t1,.sub .t2{display:flex;gap:8px;align-items:center;transition:opacity .25s,transform .4s var(--spring)}.sub .t2{position:absolute;opacity:0;transform:translateY(14px)}
+.sub.on{background:var(--card2);border:1px solid var(--ok);color:var(--ok)}.sub.on .t1{opacity:0;transform:translateY(-14px)}.sub.on .t2{opacity:1;transform:none}
+.sub svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.sub:not(.on) .bell{animation:ring 2.4s var(--io) infinite;transform-origin:50% 8%}
+/* hold */
+.hd{background:#2a1620;color:#ffb3c1;border:1px solid #ff5c7a66;touch-action:none;user-select:none;-webkit-user-select:none}
+.hd .fill{position:absolute;inset:0;background:var(--pink);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .3s var(--ease)}.hd.holding .fill{transition:none}
+.hd .t{position:relative}.hd.fin{background:var(--ok);color:#06281a}
+/* counter */
+.cn{display:flex;gap:10px;justify-content:center;align-items:center}
+.cn .num{position:relative;display:inline-block;width:3ch;height:1.4em;overflow:hidden;text-align:left;font-variant-numeric:tabular-nums}
+.cn .num i{position:absolute;left:0;font-style:normal;transition:transform .4s var(--ease),opacity .3s}
+.cn .num .o{transform:translateY(0)}.cn .num .n{transform:translateY(100%);opacity:0}
+.cn.on .num .o{transform:translateY(-100%);opacity:0}.cn.on .num .n{transform:none;opacity:1}
+.cn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:fill .3s}.cn.on svg{fill:#fff;animation:pop .5s var(--spring)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Animatsiyali ikonkalar</h1>
+<p class="sub">Har birini bosing. Sof SVG + CSS, kutubxonasiz.</p>
+
+<h2>Hamburger menyu</h2>
+<div class="grid">
+  <div class="cell"><button class="ib hA" data-tg aria-label="Menyu"><svg viewBox="0 0 24 24"><line class="l1" x1="4" y1="7" x2="20" y2="7"/><line class="l2" x1="4" y1="12" x2="20" y2="12"/><line class="l3" x1="4" y1="17" x2="20" y2="17"/></svg></button><small>≡ → ✕</small></div>
+  <div class="cell"><button class="ib hB" data-tg aria-label="Menyu"><svg viewBox="0 0 24 24"><line class="l1" x1="4" y1="7" x2="20" y2="7"/><line class="l2" x1="4" y1="12" x2="20" y2="12"/><line class="l3" x1="4" y1="17" x2="20" y2="17"/></svg></button><small>≡ → ←</small></div>
+  <div class="cell"><button class="ib hC" data-tg aria-label="Menyu"><svg viewBox="0 0 24 24"><line class="l1" x1="4" y1="7" x2="20" y2="7"/><line class="l2" x1="4" y1="12" x2="20" y2="12"/><line class="l3" x1="4" y1="17" x2="20" y2="17"/></svg></button><small>aylanib ✕</small></div>
+  <div class="cell"><button class="ib hD" data-tg aria-label="Menyu"><svg viewBox="0 0 24 24"><line class="l1" x1="4" y1="7" x2="20" y2="7"/><line class="l2" x1="4" y1="12" x2="20" y2="12"/><line class="l3" x1="4" y1="17" x2="20" y2="17"/></svg></button><small>uzun-qisqa → ✕</small></div>
+</div>
+
+<h2>To'liq ekranli menyu (ochilish / yopilish)</h2>
+<div class="phone" id="phone">
+  <div class="bar"><button class="ib hA" id="burger" aria-label="Menyu" aria-expanded="false"><svg viewBox="0 0 24 24"><line class="l1" x1="4" y1="7" x2="20" y2="7"/><line class="l2" x1="4" y1="12" x2="20" y2="12"/><line class="l3" x1="4" y1="17" x2="20" y2="17"/></svg></button><b>Studio</b><span style="width:48px"></span></div>
+  <div class="content"><div style="width:70%"></div><div></div><div style="width:85%"></div><div style="width:55%"></div><div></div><div style="width:75%"></div></div>
+  <nav class="menu" id="menu" aria-label="Asosiy menyu">
+    <a href="#" style="--i:0"><span>01</span>Bosh sahifa</a><a href="#" style="--i:1"><span>02</span>Loyihalar</a>
+    <a href="#" style="--i:2"><span>03</span>Biz haqimizda</a><a href="#" style="--i:3"><span>04</span>Aloqa</a>
+    <div class="foot">hello@studio.uz · Toshkent</div>
+  </nav>
+</div>
+
+<h2>Plus · chevron · play · qidiruv</h2>
+<div class="grid">
+  <div class="cell"><button class="ib pl" data-tg aria-label="Qo'shish"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button><small>+ → ✕</small></div>
+  <div class="cell"><button class="ib mn" data-tg aria-label="Kengaytirish"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><line class="v" x1="12" y1="5" x2="12" y2="19"/></svg></button><small>+ → −</small></div>
+  <div class="cell"><button class="ib cv" data-tg aria-label="Ochish"><svg viewBox="0 0 24 24"><line class="a" x1="6" y1="9" x2="12" y2="15"/><line class="b" x1="12" y1="15" x2="18" y2="9"/></svg></button><small>chevron ↓ ↑</small></div>
+  <div class="cell"><button class="ib pp" data-tg aria-label="Play"><svg viewBox="0 0 24 24"><path class="play" d="M8 5l11 7-11 7z"/><g class="pause"><line x1="8" y1="5" x2="8" y2="19"/><line x1="16" y1="5" x2="16" y2="19"/></g></svg></button><small>play ⇄ pause</small></div>
+  <div class="cell"><button class="ib sx" data-tg aria-label="Qidiruv"><svg viewBox="0 0 24 24"><g class="s"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/></g><g class="x"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></g></svg></button><small>qidiruv ⇄ ✕</small></div>
+</div>
+
+<h2>Reaksiyalar</h2>
+<div class="grid">
+  <div class="cell"><button class="ib hr" data-tg aria-label="Yoqtirish"><svg viewBox="0 0 24 24"><path class="p" d="M12 21s-7.5-4.6-9.5-9.2C1 8.2 3.3 4.5 7 4.5c2 0 3.7 1 5 2.7 1.3-1.7 3-2.7 5-2.7 3.700 0 6 3.700 4.500 7.300C19.500 16.400 12 21 12 21z"/>
+    <circle class="pt" cx="12" cy="12" r="1.6" style="--x:-16px;--y:-14px"/><circle class="pt" cx="12" cy="12" r="1.6" style="--x:16px;--y:-14px"/><circle class="pt" cx="12" cy="12" r="1.6" style="--x:-20px;--y:2px"/><circle class="pt" cx="12" cy="12" r="1.6" style="--x:20px;--y:2px"/><circle class="pt" cx="12" cy="12" r="1.6" style="--x:-10px;--y:16px"/><circle class="pt" cx="12" cy="12" r="1.6" style="--x:10px;--y:16px"/></svg></button><small>yurak portlashi</small></div>
+  <div class="cell"><button class="ib st" data-tg aria-label="Yulduz"><svg viewBox="0 0 24 24"><path class="p" d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.9z"/></svg></button><small>yulduz</small></div>
+  <div class="cell"><button class="ib bm" data-tg aria-label="Saqlash"><svg viewBox="0 0 24 24"><path class="f" d="M6 4h12v17l-6-4-6 4z"/><path class="o" d="M6 4h12v17l-6-4-6 4z"/></svg></button><small>belgi to'ladi</small></div>
+  <div class="cell"><button class="ib th" data-tg aria-label="Like"><svg viewBox="0 0 24 24"><path class="p" d="M7 11v9H4v-9zM7 11l4-7c1.500 0 2.500 1 2.500 2.500V9H19a2 2 0 0 1 2 2.300l-1.200 6.500A2 2 0 0 1 17.800 20H7"/></svg></button><small>like</small></div>
+</div>
+
+<h2>Bildirishnoma · amal</h2>
+<div class="grid">
+  <div class="cell"><button class="ib bl" data-once="1100" aria-label="Qo'ng'iroq"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/><circle class="dot" cx="18" cy="5" r="3"/></svg></button><small>qo'ng'iroq</small></div>
+  <div class="cell"><button class="ib ml" data-tg aria-label="Xat"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><rect class="let" x="7" y="9" width="10" height="7" rx="1"/><path class="flap" d="M3 7l9 6 9-6"/></svg></button><small>xat ochiladi</small></div>
+  <div class="cell"><button class="ib wf" data-tg aria-label="Wi-Fi"><svg viewBox="0 0 24 24"><path class="w w3" d="M2 9a15 15 0 0 1 20 0"/><path class="w w2" d="M5.500 12.500a10 10 0 0 1 13 0"/><path class="w w1" d="M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19.500" r="1" fill="currentColor"/></svg></button><small>signal</small></div>
+  <div class="cell"><button class="ib cp" data-once="1600" aria-label="Nusxa"><svg viewBox="0 0 24 24"><g class="copy"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></g><path class="ck" d="M5 12.500l4.500 4.500L19 7.500"/></svg></button><small>nusxa → ✓</small></div>
+  <div class="cell"><button class="ib dl" data-once="1000" aria-label="Yuklab olish"><svg viewBox="0 0 24 24"><path class="tray" d="M4 17v3h16v-3"/><g class="arr"><line x1="12" y1="4" x2="12" y2="15"/><path d="M7 10.500l5 5 5-5"/></g></svg></button><small>yuklab olish</small></div>
+  <div class="cell"><button class="ib sd" data-once="1000" aria-label="Yuborish"><svg viewBox="0 0 24 24"><path class="plane" d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg></button><small>uchib ketadi</small></div>
+  <div class="cell"><button class="ib rf" data-once="800" aria-label="Yangilash"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 4v5h-5"/></svg></button><small>yangilash</small></div>
+  <div class="cell"><button class="ib ct" data-once="900" aria-label="Savatga"><svg viewBox="0 0 24 24"><g class="cart"><path d="M3 4h2l2.400 11h10.200L20 8H6"/><circle cx="9" cy="19" r="1.400"/><circle cx="17" cy="19" r="1.400"/></g><rect class="it" x="9" y="3" width="6" height="5" rx="1.200" fill="currentColor" stroke="none"/></svg></button><small>savatga tushadi</small></div>
+</div>
+
+<h2>Holat almashtirish</h2>
+<div class="grid">
+  <div class="cell"><button class="ib tr" data-tg aria-label="O'chirish"><svg viewBox="0 0 24 24"><g class="lid"><line x1="4" y1="6" x2="20" y2="6"/><path d="M9 6V4h6v2"/></g><path class="body" d="M6 6l1 14h10l1-14"/><line x1="10" y1="10" x2="10" y2="16"/><line x1="14" y1="10" x2="14" y2="16"/></svg></button><small>qopqoq ochiladi</small></div>
+  <div class="cell"><button class="ib lk" data-tg aria-label="Qulf"><svg viewBox="0 0 24 24"><path class="sh" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect class="bd" x="5" y="11" width="14" height="10" rx="2"/></svg></button><small>qulf ochiladi</small></div>
+  <div class="cell"><button class="ib ey" data-tg aria-label="Ko'z"><svg viewBox="0 0 24 24"><path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12z"/><circle class="pu" cx="12" cy="12" r="3"/><line class="slash" x1="4" y1="4" x2="20" y2="20"/></svg></button><small>ko'z</small></div>
+  <div class="cell"><button class="ib vo" data-tg aria-label="Ovoz"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w1" d="M16 9.500a3.500 3.500 0 0 1 0 5"/><path class="w2" d="M18.500 7a7 7 0 0 1 0 10"/><g class="xx"><line x1="16" y1="9.500" x2="21" y2="14.500"/><line x1="21" y1="9.500" x2="16" y2="14.500"/></g></svg></button><small>ovoz o'chadi</small></div>
+  <div class="cell"><button class="ib sm" data-tg aria-label="Mavzu"><svg viewBox="0 0 24 24"><defs><mask id="mm"><rect x="-10" y="-10" width="44" height="44" fill="#fff"/><circle class="cut" cx="17" cy="8" r="5" fill="#000"/></mask></defs>
+    <circle class="core" cx="12" cy="12" r="4.500" fill="currentColor" stroke="none" mask="url(#mm)"/>
+    <g class="rays"><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.900" y1="4.900" x2="6.300" y2="6.300"/><line x1="17.700" y1="17.700" x2="19.100" y2="19.100"/><line x1="4.900" y1="19.100" x2="6.300" y2="17.700"/><line x1="17.700" y1="6.300" x2="19.100" y2="4.900"/></g></svg></button><small>quyosh ⇄ oy</small></div>
+  <div class="cell"><button class="ib ge" data-tg aria-label="Sozlamalar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100L7 17M17 7l2.100-2.100"/></svg></button><small>aylanadi</small></div>
+  <div class="cell"><div class="ib ld" style="cursor:default"><svg viewBox="0 0 24 24"><circle cx="5" cy="14" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="19" cy="14" r="2"/></svg></div><small>yuklanmoqda</small></div>
+  <div class="cell"><div class="ib sp" style="cursor:default"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9" /></svg></div><small>spinner</small></div>
+</div>
+
+<h2>FAB (speed dial)</h2>
+<div class="fabw" id="fab">
+  <button class="mini" style="--i:0;--x:-86px;--y:-30px" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></button>
+  <button class="mini" style="--i:1;--x:0px;--y:-86px" aria-label="Rasm"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.500"/><path d="M21 16l-5-5-9 9"/></svg></button>
+  <button class="mini" style="--i:2;--x:86px;--y:-30px" aria-label="Fayl"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/></svg></button>
+  <button class="fab" aria-label="Qo'shish" aria-expanded="false"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+</div>
+
+<h2>Animatsiyali tugmalar</h2>
+<div class="btns">
+  <div class="bc"><button class="btn rip">Ripple (to'lqin)</button><small>bosgan joydan</small></div>
+  <div class="bc"><button class="btn shine" data-shine>Shine (yaltirash)</button><small>bosganda yaltiraydi</small></div>
+  <div class="bc"><button class="btn gb">Aylanuvchi chegara</button><small>conic-gradient</small></div>
+  <div class="bc"><button class="btn lm" id="lm"><span class="t">Saqlash</span><span class="sp2"></span><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button><small>tugma → spinner → ✓</small></div>
+  <div class="bc"><button class="btn roll" data-tg><span class="a">Matn almashadi</span><span class="b">Tayyor!</span></button><small>matn pastdan chiqadi</small></div>
+  <div class="bc"><button class="btn arrow" data-once="700"><span>Davom etish</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><small>strelka uchib o'tadi</small></div>
+  <div class="bc"><button class="btn d3">3D bosish</button><small>bosganda cho'kadi</small></div>
+  <div class="bc"><button class="btn neon">Neon pulse</button><small>nafas oladi</small></div>
+  <div class="bc"><button class="btn sub" data-tg><span class="t1"><svg viewBox="0 0 24 24" class="bell"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Obuna bo'lish</span><span class="t2"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Obuna bo'ldingiz</span></button><small>qo'ng'iroq tebranadi</small></div>
+  <div class="bc"><button class="btn hd" id="hold"><span class="fill"></span><span class="t">O'chirish (bosib turing)</span></button><small>1 soniya tuting</small></div>
+  <div class="bc"><button class="btn cn" data-tg style="background:var(--card2);border:1px solid var(--line)"><svg viewBox="0 0 24 24"><path d="M12 21s-7.500-4.600-9.500-9.200C1 8.200 3.300 4.500 7 4.500c2 0 3.700 1 5 2.700 1.300-1.700 3-2.700 5-2.700 3.700 0 6 3.700 4.500 7.300C19.500 16.400 12 21 12 21z"/></svg><span class="num"><i class="o">128</i><i class="n">129</i></span></button><small>raqam aylanadi</small></div>
+</div>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* data-tg: toggle .on | data-once: .on ms ga qo'yiladi (qayta bosilsa animatsiya qayta boshlanadi) */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tg]'); if(t){t.classList.toggle('on');t.setAttribute('aria-pressed',t.classList.contains('on'));}
+  const o=e.target.closest('[data-once]'); if(o){o.classList.remove('on');void o.offsetWidth;o.classList.add('on');clearTimeout(o._t);o._t=setTimeout(()=>o.classList.remove('on'),+o.dataset.once);}
+  const s=e.target.closest('[data-shine]'); if(s){s.classList.remove('go');void s.offsetWidth;s.classList.add('go');}
+});
+/* To'liq ekranli menyu */
+{const b=$('#burger'),m=$('#menu');
+ const set=on=>{b.classList.toggle('on',on);m.classList.toggle('on',on);b.setAttribute('aria-expanded',on);};
+ b.onclick=()=>set(!b.classList.contains('on')); addEventListener('keydown',e=>e.key==='Escape'&&set(false));
+ $$('#menu a').forEach(a=>a.onclick=e=>{e.preventDefault();set(false);});}
+/* FAB */
+{const f=$('#fab'),b=$('.fab',f);b.onclick=()=>{const on=f.classList.toggle('on');b.setAttribute('aria-expanded',on);};
+ $$('.mini',f).forEach(m=>m.onclick=()=>{f.classList.remove('on');b.setAttribute('aria-expanded',false);});}
+/* Ripple */
+$('.rip').addEventListener('pointerdown',e=>{const b=e.currentTarget,r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');
+  s.className='r';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.append(s);setTimeout(()=>s.remove(),700);});
+/* Loading morph */
+$('#lm').onclick=()=>{const b=$('#lm');if(b.classList.contains('load')||b.classList.contains('done'))return;b.classList.add('load');
+  setTimeout(()=>{b.classList.remove('load');b.classList.add('done');setTimeout(()=>b.classList.remove('done'),1600);},1400);};
+/* Hold to fill */
+{const b=$('#hold'),t=$('.t',b);let raf=0,t0=0,on=false,fin=false;
+ const tick=n=>{if(!on)return;const p=Math.min((n-t0)/1000,1);b.style.setProperty('--p',p);if(p>=1){on=false;fin=true;b.classList.remove('holding');b.classList.add('fin');t.textContent='O\'chirildi';
+   setTimeout(()=>{fin=false;b.classList.remove('fin');b.style.setProperty('--p',0);t.textContent='O\'chirish (bosib turing)';},1500);return;}raf=requestAnimationFrame(tick);};
+ b.addEventListener('pointerdown',e=>{if(fin)return;b.setPointerCapture(e.pointerId);on=true;t0=performance.now();b.classList.add('holding');raf=requestAnimationFrame(tick);});
+ ['pointerup','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(!on)return;on=false;cancelAnimationFrame(raf);b.classList.remove('holding');b.style.setProperty('--p',0);}));
+ b.addEventListener('contextmenu',e=>e.preventDefault());}
+</script>
+</body>
+</html>

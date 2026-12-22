@@ -18,6 +18,7 @@ GitHub Pages: `main` ga push qiling → `.github/workflows/pages.yml` o'zi joyla
 |---|---|
 | `index.html` | Barcha demolar, har biri izohlangan |
 | `animated-icons.html` | Animatsiyali ikonkalar (hamburger, yurak, bell…), to'liq ekranli menyu, FAB va animatsiyali tugmalar |
+| `bozor-app.html` | **To'liq marketplace ilovasi**: katalog, savat, checkout, buyurtmalar, chat, sotuvchi paneli, profil |
 | `product.html` | Mahsulot sahifasi: galereya, variantlar, sharhlar, buyurtma kuzatuvi, sticky savat paneli |
 | `marketplace.html` | Marketplace demo: katalog, savat, promo, karta qo'shish, to'lov |
 | `docs/PORTING.md` | JS / React / Vue / Svelte / Tailwind ga o'tkazish qo'llanmasi |
